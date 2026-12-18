@@ -1,0 +1,2429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Shafiq's English Tracker — Monthly Teaching & Lesson Plan Management</title>
+
+  <!-- PWA & Android Recent Apps Logo Configuration -->
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#0b5d47" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="English Tracker" />
+  <link rel="icon" type="image/png" sizes="64x64" href="./favicon.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
+
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #f3f7f5;
+      color: #162923;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .hero-header-bg {
+      background: linear-gradient(135deg, #0b5d47 0%, #084434 50%, #052b20 100%);
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-header-bg::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(250, 204, 21, 0.08) 0%, transparent 45%),
+        radial-gradient(circle at 80% 80%, rgba(20, 184, 136, 0.14) 0%, transparent 50%);
+      pointer-events: none;
+    }
+
+    .hero-card-bg {
+      background: linear-gradient(135deg, #0f765a 0%, #0a533f 55%, #06372a 100%);
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-card-bg::after {
+      content: "";
+      position: absolute;
+      right: -80px;
+      top: -80px;
+      width: 260px;
+      height: 260px;
+      border-radius: 9999px;
+      background: radial-gradient(circle, rgba(255,255,255,0.09) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .glass-btn {
+      background: rgba(255, 255, 255, 0.11);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #f0fdf8;
+      backdrop-filter: blur(6px);
+      transition: all 0.18s ease;
+    }
+    .glass-btn:hover {
+      background: rgba(255, 255, 255, 0.2);
+      transform: translateY(-1px);
+    }
+
+    .tab-btn { position: relative; transition: all 0.18s ease; }
+    .tab-btn.active { background-color: #ecf7f3; color: #094f3c; font-weight: 600; }
+    .tab-btn.active::after {
+      content: "";
+      position: absolute;
+      bottom: -1px;
+      left: 0.75rem;
+      right: 0.75rem;
+      height: 3px;
+      border-radius: 9999px;
+      background-color: #0f6850;
+    }
+
+    .logo-ring {
+      box-shadow: 0 0 0 3px #ffffff, 0 0 0 5px rgba(250, 204, 21, 0.55), 0 10px 25px rgba(0, 0, 0, 0.35);
+    }
+
+    .soft-card {
+      background: #ffffff;
+      border: 1px solid #e2ebe7;
+      box-shadow: 0 2px 10px rgba(7, 59, 45, 0.04);
+    }
+
+    .stat-mini {
+      background: rgba(255, 255, 255, 0.11);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      backdrop-filter: blur(4px);
+    }
+
+    .status-pill { transition: all 0.16s ease; }
+    .status-pill:active { transform: scale(0.97); }
+
+    .toast-enter { animation: toastSlideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1); }
+    @keyframes toastSlideUp {
+      from { opacity: 0; transform: translate(-50%, 16px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+
+    .modal-backdrop { background: rgba(4, 28, 21, 0.58); backdrop-filter: blur(3px); }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    input[type="file"]::file-selector-button {
+      background: #0f6850;
+      color: #fff;
+      border: none;
+      padding: 0.45rem 0.9rem;
+      border-radius: 0.5rem;
+      margin-right: 0.75rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    input[type="file"]::file-selector-button:hover { background: #0b4f3d; }
+
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff !important; }
+      .soft-card { box-shadow: none !important; border: 1px solid #cbd5e1 !important; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Hidden file inputs -->
+  <input id="logoFileInput" type="file" accept="image/*" class="hidden" />
+  <input id="restoreFileInput" type="file" accept="application/json,.json" class="hidden" />
+
+  <!-- Top Hero Header -->
+  <header class="hero-header-bg text-white no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-5 sm:py-6 relative z-10">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+
+        <!-- Left Action Controls -->
+        <div class="lg:col-span-4 flex flex-wrap gap-2 justify-center lg:justify-start order-2 lg:order-1">
+          <button id="btnQuickAdd" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-500/90 hover:bg-emerald-500 text-white shadow-sm transition cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+            Add Lesson
+          </button>
+          <button id="btnHeaderCustomize" class="glass-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><circle cx="12" cy="12" r="3"/></svg>
+            Customize
+          </button>
+          <button id="btnChangeLogo" class="glass-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+            Change Logo
+          </button>
+          <button id="btnGenerateMonth" class="glass-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+            Generate Month
+          </button>
+        </div>
+
+        <!-- Center Logo & Branding -->
+        <div class="lg:col-span-4 text-center order-1 lg:order-2 flex flex-col items-center">
+          <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-full overflow-hidden logo-ring bg-[#0a4738] mb-3 flex items-center justify-center">
+            <img id="appLogoImg" src="./logo.png" alt="Shafiq's English Tracker Logo" class="w-full h-full object-cover" />
+          </div>
+          <h1 id="headerAppTitle" class="text-xl sm:text-2xl font-bold tracking-tight text-white">Shafiq's English Tracker</h1>
+          <p id="headerAppSubtitle" class="text-sm sm:text-base font-medium text-amber-300 mt-0.5">Monthly Teaching & Lesson Plan Management</p>
+          <p id="headerTeacherLine" class="text-xs text-emerald-100/85 mt-1 max-w-md leading-relaxed">
+            Md. Shafiqul Islam • Assistant Teacher (English) • Ashta Mahamaya Pathsala High School
+          </p>
+        </div>
+
+        <!-- Right Backup / Restore / Install App / Guide -->
+        <div class="lg:col-span-4 flex flex-wrap gap-2 justify-center lg:justify-end order-3">
+          <button id="btnBackup" class="glass-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+            Backup
+          </button>
+          <button id="btnRestore" class="glass-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+            Restore
+          </button>
+          <button id="btnInstallApp" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-400 hover:bg-emerald-300 text-emerald-950 shadow-sm transition cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+            Install App
+          </button>
+          <button id="btnGuide" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-amber-400 hover:bg-amber-300 text-amber-950 shadow-sm transition cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            Guide
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Navigation Tab Bar -->
+  <nav class="bg-white border-b border-emerald-900/10 sticky top-0 z-30 shadow-xs no-print">
+    <div class="max-w-7xl mx-auto px-2 sm:px-6">
+      <div class="flex items-center justify-start sm:justify-center gap-1 sm:gap-2 overflow-x-auto no-scrollbar py-2" id="navTabs">
+        <button data-tab="dashboard" class="tab-btn active shrink-0 inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl text-sm text-slate-600 hover:bg-emerald-50 cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
+          <span>Dashboard</span>
+        </button>
+
+        <button data-tab="tracker" class="tab-btn shrink-0 inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl text-sm text-slate-600 hover:bg-emerald-50 cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+          <span>Monthly Tracker</span>
+          <span id="badgeTotalSlots" class="px-2 py-0.5 text-xs font-bold rounded-full bg-emerald-100 text-emerald-800">0</span>
+        </button>
+
+        <button data-tab="plans" class="tab-btn shrink-0 inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl text-sm text-slate-600 hover:bg-emerald-50 cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+          <span>Lesson Plans</span>
+          <span id="badgePlansCount" class="px-2 py-0.5 text-xs font-bold rounded-full bg-amber-100 text-amber-800">0</span>
+        </button>
+
+        <button data-tab="missed" class="tab-btn shrink-0 inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl text-sm text-slate-600 hover:bg-emerald-50 cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+          <span>Missed & Notes</span>
+          <span id="badgeMissedCount" class="px-2 py-0.5 text-xs font-bold rounded-full bg-rose-100 text-rose-800">0</span>
+        </button>
+
+        <button data-tab="customize" class="tab-btn shrink-0 inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl text-sm text-slate-600 hover:bg-emerald-50 cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+          <span>Customize</span>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-7">
+
+    <!-- Global Month & Paper Bar -->
+    <div id="globalMonthBar" class="soft-card rounded-2xl px-4 py-3 mb-5 flex flex-wrap items-center justify-between gap-3 no-print">
+      <div class="flex items-center gap-2">
+        <button id="btnPrevMonth" class="w-9 h-9 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-900 font-bold flex items-center justify-center cursor-pointer" title="Previous Month">‹</button>
+        <div class="text-center min-w-[145px]">
+          <div id="activeMonthLabel" class="text-base font-bold text-emerald-950">December 2026</div>
+          <div class="text-[11px] text-slate-500">Monthly Teaching Overview</div>
+        </div>
+        <button id="btnNextMonth" class="w-9 h-9 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-900 font-bold flex items-center justify-center cursor-pointer" title="Next Month">›</button>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <input id="globalMonthInput" type="month" class="text-sm font-medium bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-600 cursor-pointer" />
+        <select id="globalPaperFilter" class="text-sm font-semibold bg-amber-50 border border-amber-200 rounded-xl px-3 py-1.5 text-amber-950 focus:outline-none focus:ring-2 focus:ring-amber-500 cursor-pointer">
+          <option value="all">All Subjects / Papers</option>
+        </select>
+        <button id="btnPrint" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-semibold cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+          Print Report
+        </button>
+      </div>
+    </div>
+
+    <!-- Print-only header -->
+    <div class="hidden print:block mb-5 pb-3 border-b-2 border-emerald-800 text-center">
+      <h1 id="printTitle" class="text-2xl font-bold text-emerald-950">Shafiq's English Tracker</h1>
+      <p id="printSubtitle" class="text-sm text-slate-700 mt-1"></p>
+      <p id="printMonthLabel" class="text-xs font-semibold text-emerald-800 mt-1"></p>
+    </div>
+
+    <!-- ============ TAB 1: DASHBOARD ============ -->
+    <section id="view-dashboard" class="space-y-6">
+      <div class="hero-card-bg rounded-3xl p-5 sm:p-7 shadow-lg text-white">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch relative z-10">
+
+          <!-- Left Monthly KPIs -->
+          <div class="lg:col-span-7 flex flex-col justify-between gap-5">
+            <div>
+              <div class="flex flex-wrap items-center gap-2.5 mb-3">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 text-amber-200 text-xs font-semibold border border-white/15">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                  Monthly Teaching Progress
+                </span>
+                <span id="dashMonthLabel" class="text-sm text-emerald-100/90 font-medium">December 2026</span>
+                <span id="dashPaperChip" class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-400/20 text-amber-200 border border-amber-300/30">All Papers</span>
+              </div>
+
+              <div class="flex flex-wrap items-baseline gap-3">
+                <div id="heroCompletionPct" class="text-4xl sm:text-5xl font-bold tracking-tight">0%</div>
+                <span id="heroStatusBadge" class="px-3 py-1 rounded-full text-xs font-semibold bg-emerald-950/55 border border-white/20 text-emerald-100">Ready to Start</span>
+              </div>
+              <p id="heroSubSummary" class="text-sm text-emerald-100/85 mt-1.5"></p>
+
+              <div class="mt-4 w-full bg-black/25 rounded-full h-2.5 overflow-hidden">
+                <div id="heroProgressBar" class="h-full bg-gradient-to-r from-amber-300 via-amber-400 to-emerald-300 rounded-full transition-all duration-500" style="width: 0%"></div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+              <div class="stat-mini rounded-2xl p-3">
+                <div class="text-xs text-emerald-100/80 mb-1">Completed</div>
+                <div id="statDone" class="text-xl sm:text-2xl font-bold text-white">0</div>
+              </div>
+              <div class="stat-mini rounded-2xl p-3">
+                <div class="text-xs text-emerald-100/80 mb-1">Scheduled</div>
+                <div id="statPending" class="text-xl sm:text-2xl font-bold text-amber-300">0</div>
+              </div>
+              <div class="stat-mini rounded-2xl p-3">
+                <div class="text-xs text-emerald-100/80 mb-1">Missed</div>
+                <div id="statMissed" class="text-xl sm:text-2xl font-bold text-rose-300">0</div>
+              </div>
+              <div class="stat-mini rounded-2xl p-3">
+                <div class="text-xs text-emerald-100/80 mb-1">Total Classes</div>
+                <div id="statTotal" class="text-xl sm:text-2xl font-bold text-emerald-200">0</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Quick Date Tracker -->
+          <div class="lg:col-span-5 bg-white text-slate-800 rounded-2xl p-4 sm:p-5 shadow-md flex flex-col justify-between gap-3">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <div class="flex items-center gap-2">
+                  <span class="w-7 h-7 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                  </span>
+                  <h2 class="text-base font-bold text-emerald-950">Quick Date Tracker</h2>
+                </div>
+                <input id="dashDateSelect" type="date" class="text-xs font-semibold bg-emerald-50 text-emerald-900 border border-emerald-200 rounded-xl px-2 py-1.5 focus:outline-none focus:ring-2 focus:ring-emerald-600 cursor-pointer" />
+              </div>
+              <div id="dashDateDayHint" class="text-[11px] font-semibold text-emerald-800 mb-2"></div>
+              <div id="dashQuickDayList" class="space-y-2 max-h-56 overflow-y-auto pr-0.5"></div>
+            </div>
+
+            <button id="btnGoToTracker" class="w-full py-2.5 px-4 rounded-xl font-semibold text-sm bg-amber-600 hover:bg-amber-700 text-white shadow-sm transition inline-flex items-center justify-center gap-2 cursor-pointer">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+              Open Full Monthly Tracker
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5 Classes Progress Grid -->
+      <div>
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-base sm:text-lg font-bold text-emerald-950">Monthly Status by Class (5 Classes)</h3>
+          <span class="text-xs text-slate-500">Tap any class to open its schedule</span>
+        </div>
+        <div id="dashClassCards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5"></div>
+      </div>
+
+      <!-- Chart + Teacher Profile -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div class="lg:col-span-7 soft-card rounded-2xl p-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <h3 class="text-base font-bold text-emerald-950">Monthly Classes by Day (Sun–Thu)</h3>
+              <p class="text-xs text-slate-500">Completed, Scheduled, and Missed breakdown for the selected month</p>
+            </div>
+            <div id="dashPaperStatsMini" class="flex gap-2 text-[11px] font-semibold"></div>
+          </div>
+          <div class="relative h-64">
+            <canvas id="monthlyBarChart"></canvas>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 soft-card rounded-2xl p-5 flex flex-col justify-between gap-4">
+          <div>
+            <div class="flex items-center gap-3.5 pb-4 border-b border-slate-100">
+              <div class="w-14 h-14 rounded-2xl overflow-hidden bg-emerald-900 shrink-0 shadow-sm border border-emerald-200">
+                <img id="profileCardLogo" src="./logo.png" alt="Logo" class="w-full h-full object-cover" />
+              </div>
+              <div class="min-w-0">
+                <h3 id="profileCardName" class="text-base font-bold text-emerald-950 truncate">Md. Shafiqul Islam</h3>
+                <p id="profileCardRole" class="text-xs font-semibold text-emerald-700">Assistant Teacher (English)</p>
+                <p id="profileCardSchool" class="text-xs text-slate-600 mt-0.5 leading-snug">Ashta Mahamaya Pathsala High School</p>
+              </div>
+            </div>
+
+            <div class="mt-4 space-y-2.5 text-sm">
+              <div class="flex items-start gap-2.5">
+                <span class="mt-0.5 w-5 h-5 rounded-md bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5z"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z"/></svg>
+                </span>
+                <div>
+                  <div class="text-xs text-slate-500">Academic Qualifications</div>
+                  <div id="profileCardDegree" class="font-medium text-slate-800">B.A (Hons), B.Ed, M.A in English, M.Ed</div>
+                </div>
+              </div>
+
+              <div class="flex items-start gap-2.5">
+                <span class="mt-0.5 w-5 h-5 rounded-md bg-amber-50 text-amber-700 flex items-center justify-center shrink-0">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                </span>
+                <div>
+                  <div class="text-xs text-slate-500">Saved Lesson Plans</div>
+                  <div id="profileCardPlans" class="font-semibold text-emerald-800">0 uploaded</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="rounded-xl bg-emerald-50 border border-emerald-100 p-3 text-xs text-emerald-900 leading-relaxed">
+            <strong>Tip:</strong> Tap <strong>Install App</strong> after uploading to GitHub Pages so this tracker opens standalone with your own emerald-and-gold logo in Android Recent Apps instead of Chrome's icon.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ TAB 2: MONTHLY TRACKER ============ -->
+    <section id="view-tracker" class="hidden space-y-5">
+      <div class="soft-card rounded-2xl p-4 sm:p-5 no-print space-y-3.5">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-1.5" id="trackerClassFilter"></div>
+
+          <div class="inline-flex rounded-xl bg-slate-100 p-1 shrink-0">
+            <button id="btnViewCards" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-emerald-900 shadow-xs cursor-pointer">Card View</button>
+            <button id="btnViewCalendar" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-emerald-900 cursor-pointer">Calendar</button>
+            <button id="btnViewTable" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-emerald-900 cursor-pointer">Monthly Table</button>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100">
+          <select id="trackerWeekFilter" class="text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-600 cursor-pointer">
+            <option value="all">All Weeks</option>
+          </select>
+
+          <select id="trackerDayFilter" class="text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-600 cursor-pointer">
+            <option value="all">All Days (Sun–Thu)</option>
+            <option value="0">Sunday</option>
+            <option value="1">Monday</option>
+            <option value="2">Tuesday</option>
+            <option value="3">Wednesday</option>
+            <option value="4">Thursday</option>
+          </select>
+
+          <select id="trackerStatusFilter" class="text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-600 cursor-pointer">
+            <option value="all">All Statuses</option>
+            <option value="pending">Scheduled</option>
+            <option value="done">Completed ✓</option>
+            <option value="missed">Missed ✗</option>
+          </select>
+
+          <input id="trackerSearchInput" type="search" placeholder="Search unit, lesson, date, or note..." class="text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 flex-1 min-w-[180px] focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+
+          <button id="btnTrackerAddLesson" class="px-3.5 py-2 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 cursor-pointer">
+            + Add Lesson
+          </button>
+        </div>
+      </div>
+
+      <div id="trackerCardsContainer" class="space-y-5"></div>
+
+      <div id="trackerCalendarContainer" class="hidden soft-card rounded-2xl overflow-hidden">
+        <div class="bg-emerald-900 text-white grid grid-cols-5 text-center text-xs sm:text-sm font-semibold py-2.5">
+          <div>Sunday</div>
+          <div>Monday</div>
+          <div>Tuesday</div>
+          <div>Wednesday</div>
+          <div>Thursday</div>
+        </div>
+        <div id="trackerCalendarGrid" class="grid grid-cols-1 sm:grid-cols-5 gap-px bg-slate-200"></div>
+      </div>
+
+      <div id="trackerTableContainer" class="hidden soft-card rounded-2xl overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs sm:text-sm border-collapse min-w-[920px]">
+            <thead>
+              <tr class="bg-emerald-900 text-white">
+                <th class="p-3 text-left font-semibold border-r border-emerald-800">Date & Day</th>
+                <th class="p-3 text-left font-semibold border-r border-emerald-800">Class & Paper</th>
+                <th class="p-3 text-left font-semibold border-r border-emerald-800">Period</th>
+                <th class="p-3 text-left font-semibold border-r border-emerald-800">Unit / Lesson / Topic</th>
+                <th class="p-3 text-left font-semibold border-r border-emerald-800">Status</th>
+                <th class="p-3 text-left font-semibold border-r border-emerald-800">Reason / Note</th>
+                <th class="p-3 text-left font-semibold no-print">Lesson Plan / Actions</th>
+              </tr>
+            </thead>
+            <tbody id="trackerTableBody" class="divide-y divide-slate-200"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ TAB 3: LESSON PLANS LIBRARY ============ -->
+    <section id="view-plans" class="hidden space-y-5">
+      <div class="soft-card rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-bold text-emerald-950">Lesson Plan Library</h2>
+          <p class="text-xs text-slate-500">Access and present all uploaded PDF, image, and text lesson plans in one place</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <select id="plansClassFilter" class="text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-600 cursor-pointer">
+            <option value="all">All Classes</option>
+          </select>
+          <select id="plansPaperFilter" class="text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-600 cursor-pointer">
+            <option value="all">All Subjects / Papers</option>
+          </select>
+          <input id="plansSearchInput" type="search" placeholder="Search file or lesson..." class="text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 w-44 focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+        </div>
+      </div>
+
+      <div id="plansLibraryGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- ============ TAB 4: MISSED CLASSES & NOTES ============ -->
+    <section id="view-missed" class="hidden space-y-5">
+      <div class="soft-card rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-bold text-emerald-950">Missed Classes & Reasons</h2>
+          <p class="text-xs text-slate-500">Track classes that could not be held this month and schedule makeup sessions</p>
+        </div>
+        <span id="missedSummaryPill" class="px-3 py-1.5 rounded-full text-xs font-bold bg-rose-50 text-rose-800 border border-rose-200">0 Missed Classes</span>
+      </div>
+
+      <div id="missedListContainer" class="space-y-3"></div>
+
+      <div class="soft-card rounded-2xl p-5">
+        <div class="flex items-center justify-between mb-2">
+          <h3 class="text-base font-bold text-emerald-950">Monthly Reflection Notes</h3>
+          <span id="monthlyNoteSaved" class="text-xs text-emerald-700 font-medium opacity-0 transition">Saved</span>
+        </div>
+        <textarea id="monthlyGeneralNote" rows="3" placeholder="Write overall observations, student progress, or reminders for next month..." class="w-full rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600"></textarea>
+      </div>
+    </section>
+
+    <!-- ============ TAB 5: CUSTOMIZE ============ -->
+    <section id="view-customize" class="hidden space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div class="lg:col-span-7 soft-card rounded-2xl p-5 space-y-4">
+          <h2 class="text-lg font-bold text-emerald-950 border-b border-slate-100 pb-3">Customize App & Teacher Profile</h2>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">App Title</label>
+              <input id="cfgAppTitle" type="text" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Subtitle</label>
+              <input id="cfgAppSubtitle" type="text" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Teacher Name</label>
+              <input id="cfgTeacherName" type="text" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Designation</label>
+              <input id="cfgDesignation" type="text" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Qualifications</label>
+              <input id="cfgDegree" type="text" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-semibold text-slate-600 mb-1">School Name</label>
+              <input id="cfgSchool" type="text" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+            </div>
+          </div>
+
+          <div class="pt-3 border-t border-slate-100 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="text-sm font-bold text-emerald-950">Subjects / Papers (Customizable List)</h3>
+                <p class="text-[11px] text-slate-500">Add, rename, or remove subjects beyond English 1st & 2nd Paper (e.g., Bangla, Math, ICT, Grammar).</p>
+              </div>
+            </div>
+            <div class="flex gap-2">
+              <input id="cfgNewSubjectInput" type="text" placeholder="Add new subject / paper (e.g., ICT, Bangla 1st Paper)..." class="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+              <button id="btnAddCustomSubject" type="button" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-amber-950 text-xs sm:text-sm font-bold shrink-0 cursor-pointer">+ Add</button>
+            </div>
+            <div id="cfgSubjectsList" class="space-y-2"></div>
+          </div>
+
+          <div class="pt-3 border-t border-slate-100 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="text-sm font-bold text-emerald-950">Classes, Sections (Sub-folders) & Default Subject</h3>
+                <p class="text-[11px] text-slate-500">Customize class names, optional sub-folder/section (e.g., Sec A), and default subject/paper.</p>
+              </div>
+              <button id="btnAddClassRow" type="button" class="px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-200 text-xs font-semibold cursor-pointer">+ Add Class</button>
+            </div>
+            <div id="cfgClassNamesGrid" class="space-y-2.5"></div>
+          </div>
+
+          <div class="pt-2 flex flex-wrap gap-2.5">
+            <button id="btnSaveSettings" class="px-5 py-2.5 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-sm font-semibold shadow-sm transition cursor-pointer">Save Changes</button>
+            <button id="btnResetDemo" class="px-4 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-sm font-semibold transition cursor-pointer">Reset to Default</button>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 space-y-5">
+          <div class="soft-card rounded-2xl p-5 space-y-4">
+            <h3 class="text-base font-bold text-emerald-950">App Logo</h3>
+            <div class="flex items-center gap-4">
+              <div class="w-20 h-20 rounded-full overflow-hidden logo-ring bg-[#0a4738] shrink-0">
+                <img id="cfgLogoPreview" src="./logo.png" alt="Logo preview" class="w-full h-full object-cover" />
+              </div>
+              <div class="space-y-2">
+                <p class="text-xs text-slate-600 leading-relaxed">Upload your own custom logo image or restore the default emerald-and-gold emblem.</p>
+                <div class="flex flex-wrap gap-2">
+                  <button id="btnCfgUploadLogo" class="px-3 py-1.5 rounded-lg bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-semibold cursor-pointer">Upload Logo</button>
+                  <button id="btnCfgResetLogo" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold cursor-pointer">Default Logo</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="soft-card rounded-2xl p-5 space-y-3">
+            <h3 class="text-base font-bold text-emerald-950">Storage & Backup</h3>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              Schedules, statuses, notes, and settings save automatically in your browser (<code>localStorage</code>). Uploaded PDF, image, and text lesson plans are stored securely in <strong>IndexedDB</strong>. Download a <strong>Backup</strong> JSON file regularly.
+            </p>
+            <div class="flex items-center justify-between text-xs bg-emerald-50 border border-emerald-100 rounded-xl px-3.5 py-2.5 text-emerald-900">
+              <span>Stored Lesson Plans</span>
+              <strong id="cfgPlanStorageCount">0 files</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="bg-white border-t border-slate-200/80 py-4 text-center text-xs text-slate-500 no-print">
+    <span id="footerLine">Shafiq's English Tracker • Md. Shafiqul Islam • Ashta Mahamaya Pathsala High School</span>
+  </footer>
+
+  <!-- ============ MODAL: ADD / EDIT LESSON ============ -->
+  <div id="editLessonModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white rounded-2xl max-w-xl w-full max-h-[92vh] shadow-2xl overflow-hidden flex flex-col">
+      <div class="bg-emerald-900 text-white px-5 py-4 flex items-center justify-between shrink-0">
+        <div>
+          <h3 id="editModalTitle" class="text-base font-bold">Set Lesson</h3>
+          <p class="text-xs text-emerald-200 mt-0.5">Select class, paper, date, day, and period</p>
+        </div>
+        <button data-close="editLessonModal" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center cursor-pointer">✕</button>
+      </div>
+
+      <div class="p-5 space-y-3.5 overflow-y-auto flex-1">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Class</label>
+            <select id="editClassSelect" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-600 cursor-pointer"></select>
+          </div>
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label class="block text-xs font-semibold text-slate-700">Subject / Paper</label>
+              <button id="btnQuickAddSubjectModal" type="button" class="text-[11px] font-bold text-emerald-800 hover:underline cursor-pointer">+ Custom</button>
+            </div>
+            <select id="editPaperSelect" class="w-full rounded-xl border border-amber-200 bg-amber-50/70 px-3 py-2 text-sm font-semibold text-amber-950 focus:outline-none focus:ring-2 focus:ring-amber-500 cursor-pointer"></select>
+            <div id="quickAddSubjectBox" class="hidden mt-1.5 flex gap-1.5">
+              <input id="quickAddSubjectInput" type="text" placeholder="New subject name..." class="flex-1 min-w-0 rounded-lg border border-emerald-300 bg-white px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+              <button id="btnConfirmQuickSubject" type="button" class="px-2.5 py-1.5 rounded-lg bg-emerald-800 text-white text-xs font-semibold cursor-pointer">Add</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Date</label>
+            <input id="editDateInput" type="date" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-600 cursor-pointer" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Day</label>
+            <select id="editDaySelect" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-600 cursor-pointer">
+              <option value="0">Sunday</option>
+              <option value="1">Monday</option>
+              <option value="2">Tuesday</option>
+              <option value="3">Wednesday</option>
+              <option value="4">Thursday</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Period</label>
+            <select id="editPeriodSelect" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-600 cursor-pointer">
+              <option value="1st Period">1st Period</option>
+              <option value="2nd Period">2nd Period</option>
+              <option value="3rd Period">3rd Period</option>
+              <option value="4th Period">4th Period</option>
+              <option value="5th Period">5th Period</option>
+              <option value="6th Period">6th Period</option>
+              <option value="7th Period">7th Period</option>
+              <option value="8th Period">8th Period</option>
+            </select>
+          </div>
+        </div>
+        <div id="editWeekendWarning" class="hidden text-xs bg-amber-50 border border-amber-200 text-amber-900 rounded-xl px-3 py-2">
+          Note: The selected date falls on Friday or Saturday. Please choose a Sunday–Thursday date if needed.
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Unit</label>
+            <input id="editUnit" type="text" placeholder="e.g., Unit 1" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Lesson No.</label>
+            <input id="editLessonNo" type="text" placeholder="e.g., Lesson 1" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Lesson Title / Topic</label>
+          <input id="editTitle" type="text" placeholder="e.g., A Glimpse of Our Culture" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Class Status</label>
+          <div class="grid grid-cols-3 gap-2" id="editStatusGroup">
+            <button type="button" data-status="pending" class="status-choice py-2 rounded-xl text-xs font-semibold border cursor-pointer">Scheduled</button>
+            <button type="button" data-status="done" class="status-choice py-2 rounded-xl text-xs font-semibold border cursor-pointer">Completed ✓</button>
+            <button type="button" data-status="missed" class="status-choice py-2 rounded-xl text-xs font-semibold border cursor-pointer">Missed ✗</button>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Reason (if missed) / Note</label>
+          <textarea id="editNote" rows="2" placeholder="Write why the class was not held (e.g., Public Holiday, Meeting, Leave)..." class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600"></textarea>
+        </div>
+      </div>
+
+      <div class="bg-slate-50 px-5 py-3.5 flex items-center justify-between gap-2 border-t border-slate-100 shrink-0">
+        <button id="btnDeleteLesson" type="button" class="hidden px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 cursor-pointer">Delete</button>
+        <div class="flex gap-2 ml-auto">
+          <button data-close="editLessonModal" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-200 cursor-pointer">Cancel</button>
+          <button id="btnSaveLessonEdit" class="px-5 py-2 rounded-xl text-sm font-semibold bg-emerald-800 hover:bg-emerald-900 text-white shadow-sm cursor-pointer">Save Lesson</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ MODAL: UPLOAD LESSON PLAN ============ -->
+  <div id="uploadPlanModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl overflow-hidden">
+      <div class="bg-emerald-900 text-white px-5 py-4 flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold">Upload / Attach Lesson Plan</h3>
+          <p id="uploadModalSub" class="text-xs text-emerald-200 mt-0.5"></p>
+        </div>
+        <button data-close="uploadPlanModal" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center cursor-pointer">✕</button>
+      </div>
+
+      <div class="p-5 space-y-4">
+        <div class="inline-flex rounded-xl bg-slate-100 p-1 w-full">
+          <button id="uploadTabFile" type="button" class="flex-1 py-2 rounded-lg text-xs font-semibold bg-white text-emerald-900 shadow-xs cursor-pointer">Upload File (PDF / Image / TXT)</button>
+          <button id="uploadTabText" type="button" class="flex-1 py-2 rounded-lg text-xs font-semibold text-slate-600 cursor-pointer">Write Text Plan</button>
+        </div>
+
+        <div id="uploadFilePane" class="space-y-3">
+          <div class="border-2 border-dashed border-emerald-200 bg-emerald-50/50 rounded-2xl p-5 text-center space-y-2">
+            <svg class="w-9 h-9 mx-auto text-emerald-700" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>
+            <p class="text-sm font-medium text-emerald-950">Choose your lesson plan file</p>
+            <p class="text-xs text-slate-500">Supported: PDF, JPG, PNG, WEBP, TXT (max 8 MB)</p>
+            <input id="planFileInput" type="file" accept=".pdf,image/*,.txt,.md,.doc,.docx" class="block w-full text-xs text-slate-600 mt-2" />
+          </div>
+          <div id="planFileSelectedInfo" class="hidden text-xs bg-emerald-50 text-emerald-900 rounded-xl px-3 py-2 border border-emerald-200"></div>
+        </div>
+
+        <div id="uploadTextPane" class="hidden space-y-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Plan Title</label>
+            <input id="planTextTitle" type="text" placeholder="e.g., Class 8 - 1st Paper - Unit 1 Lesson 2" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Lesson Plan Content</label>
+            <textarea id="planTextBody" rows="7" placeholder="Learning Outcomes: ...\nWarm-up: ...\nMain Activity: ...\nEvaluation & Homework: ..." class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-slate-50 px-5 py-3.5 flex justify-end gap-2 border-t border-slate-100">
+        <button data-close="uploadPlanModal" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-200 cursor-pointer">Cancel</button>
+        <button id="btnConfirmUploadPlan" class="px-5 py-2 rounded-xl text-sm font-semibold bg-emerald-800 hover:bg-emerald-900 text-white shadow-sm cursor-pointer">Save Plan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ MODAL: LESSON PLAN VIEWER ============ -->
+  <div id="viewerModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-2 sm:p-5">
+    <div class="bg-white rounded-2xl max-w-4xl w-full max-h-[92vh] shadow-2xl overflow-hidden flex flex-col">
+      <div class="bg-emerald-950 text-white px-5 py-3.5 flex items-center justify-between gap-3">
+        <div class="min-w-0">
+          <h3 id="viewerTitle" class="text-base font-bold truncate">Lesson Plan</h3>
+          <p id="viewerMeta" class="text-xs text-emerald-200 truncate mt-0.5"></p>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="btnFontMinus" class="hidden px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold cursor-pointer">A-</button>
+          <button id="btnFontPlus" class="hidden px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold cursor-pointer">A+</button>
+          <a id="btnDownloadPlan" download class="hidden px-3 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-amber-950 text-xs font-bold cursor-pointer">Download</a>
+          <button data-close="viewerModal" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center cursor-pointer">✕</button>
+        </div>
+      </div>
+      <div id="viewerBody" class="p-4 sm:p-6 overflow-y-auto flex-1 bg-slate-50"></div>
+    </div>
+  </div>
+
+  <!-- ============ MODAL: INSTALL APP / GUIDE ============ -->
+  <div id="installGuideModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl overflow-hidden">
+      <div class="bg-emerald-900 text-white px-5 py-4 flex items-center justify-between">
+        <h3 class="text-base font-bold">Install as Android App</h3>
+        <button data-close="installGuideModal" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center cursor-pointer">✕</button>
+      </div>
+      <div class="p-5 space-y-3 text-sm text-slate-700 leading-relaxed">
+        <p>To show <strong>your own custom logo</strong> in Android Recent Apps (instead of the Chrome logo):</p>
+        <ol class="list-decimal pl-5 space-y-1.5">
+          <li>Host these files on <strong>GitHub Pages</strong> (with <code>manifest.json</code>, <code>sw.js</code>, and the PNG icons in the root folder).</li>
+          <li>Open your live <code>github.io</code> link in <strong>Google Chrome</strong>.</li>
+          <li>Tap the <strong>⋮ menu</strong> → <strong>Install app</strong> (or tap the <strong>Install App</strong> button).</li>
+          <li>Open the app from your <strong>Home Screen icon</strong>.</li>
+        </ol>
+      </div>
+      <div class="bg-slate-50 px-5 py-3 flex justify-end border-t border-slate-100">
+        <button data-close="installGuideModal" class="px-5 py-2 rounded-xl text-sm font-semibold bg-emerald-800 hover:bg-emerald-900 text-white cursor-pointer">Got It</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ MODAL: GUIDE ============ -->
+  <div id="guideModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl overflow-hidden">
+      <div class="bg-amber-500 text-amber-950 px-5 py-4 flex items-center justify-between">
+        <h3 class="text-base font-bold">Quick User Guide</h3>
+        <button data-close="guideModal" class="w-8 h-8 rounded-lg bg-black/10 hover:bg-black/20 flex items-center justify-center cursor-pointer">✕</button>
+      </div>
+      <div class="p-5 space-y-3 text-sm text-slate-700 leading-relaxed">
+        <div class="flex gap-2.5"><span class="font-bold text-emerald-800">1.</span><p><strong>Month & Paper Filter:</strong> Use the top bar to switch months and filter between <strong>English 1st Paper</strong> and <strong>English 2nd Paper</strong>.</p></div>
+        <div class="flex gap-2.5"><span class="font-bold text-emerald-800">2.</span><p><strong>Add / Edit Lessons:</strong> Click <strong>Add Lesson</strong> to select Class, Paper, Date, Day (auto-synced from date), Period, Unit, and Lesson Topic.</p></div>
+        <div class="flex gap-2.5"><span class="font-bold text-emerald-800">3.</span><p><strong>Generate Month:</strong> Switch to any new month and tap <strong>Generate Month</strong> to auto-create all Sunday–Thursday slots for all 5 classes.</p></div>
+        <div class="flex gap-2.5"><span class="font-bold text-emerald-800">4.</span><p><strong>Lesson Plans:</strong> Attach a PDF, image, or text lesson plan to any slot, then click <strong>View</strong> during class to present cleanly.</p></div>
+      </div>
+      <div class="bg-slate-50 px-5 py-3 flex justify-end border-t border-slate-100">
+        <button data-close="guideModal" class="px-5 py-2 rounded-xl text-sm font-semibold bg-emerald-800 hover:bg-emerald-900 text-white cursor-pointer">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ MODAL: CONFIRMATION ============ -->
+  <div id="confirmModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full shadow-2xl overflow-hidden">
+      <div class="p-5 space-y-2">
+        <h3 id="confirmTitle" class="text-base font-bold text-emerald-950">Confirm Action</h3>
+        <p id="confirmMessage" class="text-sm text-slate-600 leading-relaxed"></p>
+      </div>
+      <div class="bg-slate-50 px-5 py-3 flex justify-end gap-2 border-t border-slate-100">
+        <button id="btnConfirmCancel" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-200 cursor-pointer">Cancel</button>
+        <button id="btnConfirmOk" class="px-4 py-2 rounded-xl text-sm font-semibold bg-rose-600 hover:bg-rose-700 text-white cursor-pointer">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toastBox" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-[60] px-4 py-2.5 rounded-xl bg-emerald-950 text-white text-sm font-medium shadow-xl border border-emerald-700/60 toast-enter"></div>
+
+  <script>
+    // ==============================
+    // Service Worker & PWA Install
+    // ==============================
+    let deferredInstallPrompt = null;
+
+    function isRunningAsInstalledApp() {
+      return (
+        window.matchMedia('(display-mode: standalone)').matches ||
+        window.matchMedia('(display-mode: fullscreen)').matches ||
+        window.matchMedia('(display-mode: minimal-ui)').matches ||
+        window.navigator.standalone === true ||
+        document.referrer.startsWith('android-app://')
+      );
+    }
+
+    function updateInstallButtonVisibility() {
+      const btn = document.getElementById('btnInstallApp');
+      if (!btn) return;
+      if (isRunningAsInstalledApp()) {
+        btn.classList.add('hidden');
+      } else {
+        btn.classList.remove('hidden');
+      }
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      updateInstallButtonVisibility();
+    });
+
+    window.addEventListener('appinstalled', () => {
+      deferredInstallPrompt = null;
+      const btn = document.getElementById('btnInstallApp');
+      if (btn) btn.classList.add('hidden');
+      showToast('App installed! Open it from your Home Screen.');
+    });
+
+    try {
+      window.matchMedia('(display-mode: standalone)').addEventListener('change', updateInstallButtonVisibility);
+    } catch (e) {}
+
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+    // ==============================
+    // Constants & Helpers
+    // ==============================
+    const STORAGE_KEY = 'shafiq_english_tracker_en_v1';
+    const IDB_NAME = 'shafiq_lesson_plans_db';
+    const IDB_STORE = 'plans';
+    const DEFAULT_LOGO_SRC = './logo.png';
+
+    const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday'];
+    const ALL_DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+    const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+    const PERIODS = ['1st Period','2nd Period','3rd Period','4th Period','5th Period','6th Period','7th Period','8th Period'];
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function pad2(n) { return String(n).padStart(2, '0'); }
+
+    function getCurrentMonthStr() {
+      const now = new Date();
+      return `${now.getFullYear()}-${pad2(now.getMonth() + 1)}`;
+    }
+
+    function formatMonth(ym) {
+      if (!ym || !/^\d{4}-\d{2}$/.test(ym)) return ym || '';
+      const [y, m] = ym.split('-').map(Number);
+      return `${MONTHS[m - 1]} ${y}`;
+    }
+
+    function formatDate(dateStr) {
+      if (!dateStr || !/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return dateStr || '';
+      const [y, m, d] = dateStr.split('-').map(Number);
+      return `${d} ${MONTHS[m - 1].slice(0, 3)} ${y}`;
+    }
+
+    function getDayOfWeekFromDate(dateStr) {
+      if (!dateStr) return 0;
+      const [y, m, d] = dateStr.split('-').map(Number);
+      return new Date(y, m - 1, d).getDay();
+    }
+
+    function getSunThuDatesInMonth(ym) {
+      const [y, m] = ym.split('-').map(Number);
+      const lastDay = new Date(y, m, 0).getDate();
+      const dates = [];
+      for (let d = 1; d <= lastDay; d++) {
+        const dt = new Date(y, m - 1, d);
+        const dow = dt.getDay();
+        if (dow >= 0 && dow <= 4) {
+          dates.push({ date: `${y}-${pad2(m)}-${pad2(d)}`, dayNum: d, dayIndex: dow });
+        }
+      }
+      return dates;
+    }
+
+    function getWeekNumberInMonth(dateStr) {
+      if (!dateStr) return 1;
+      return Math.ceil(Number(dateStr.split('-')[2]) / 7);
+    }
+
+    function makeId() {
+      return 'l_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+    }
+
+    function shiftMonth(ym, delta) {
+      const [y, m] = ym.split('-').map(Number);
+      const dt = new Date(y, m - 1 + delta, 1);
+      return `${dt.getFullYear()}-${pad2(dt.getMonth() + 1)}`;
+    }
+
+    const SAMPLE_TEMPLATES = {
+      c1: [
+        { unit: 'Unit 1', lessonNo: 'Lesson 1', title: 'Talking to People (Greetings)' },
+        { unit: 'Unit 1', lessonNo: 'Lesson 2', title: 'Formal & Informal Expressions' },
+        { unit: 'Unit 2', lessonNo: 'Lesson 1', title: 'Little Things (Poem)' },
+        { unit: 'Unit 2', lessonNo: 'Lesson 2', title: 'Vocabulary & Rhyme Practice' },
+        { unit: 'Unit 2', lessonNo: 'Lesson 3', title: 'Short Paragraph Writing' }
+      ],
+      c2: [
+        { unit: 'Unit 1', lessonNo: 'Lesson 1', title: 'A Dream School' },
+        { unit: 'Unit 1', lessonNo: 'Lesson 2', title: 'Describing Surroundings' },
+        { unit: 'Unit 2', lessonNo: 'Lesson 1', title: 'Playing with Words' },
+        { unit: 'Unit 2', lessonNo: 'Lesson 2', title: 'Prefix & Suffix Practice' },
+        { unit: 'Unit 2', lessonNo: 'Lesson 3', title: 'Group Dialogue Presentation' }
+      ],
+      c3: [
+        { unit: 'Unit 1', lessonNo: 'Lesson 1', title: 'A Glimpse of Our Culture' },
+        { unit: 'Unit 1', lessonNo: 'Lesson 2', title: 'Nakshi Kantha (Reading)' },
+        { unit: 'Unit 1', lessonNo: 'Lesson 3', title: 'Our Ethnic Friends' },
+        { unit: 'Unit 2', lessonNo: 'Lesson 1', title: 'Good Food & Nutrition' },
+        { unit: 'Unit 2', lessonNo: 'Lesson 2', title: 'Comprehension & Q/A' }
+      ],
+      c4: [
+        { unit: 'Unit 1', lessonNo: 'Lesson 1', title: 'Can You Live Alone?' },
+        { unit: 'Unit 1', lessonNo: 'Lesson 2', title: 'Knowledge, Skills & Attitudes' },
+        { unit: 'Unit 1', lessonNo: 'Lesson 3', title: 'Good Citizens' },
+        { unit: 'Unit 2', lessonNo: 'Lesson 1', title: 'Pastimes & Hobbies' },
+        { unit: 'Unit 2', lessonNo: 'Lesson 2', title: 'Reading & Summary Writing' }
+      ],
+      c5: [
+        { unit: 'Unit 1', lessonNo: 'Grammar 1', title: 'Parts of Speech Review' },
+        { unit: 'Unit 1', lessonNo: 'Grammar 2', title: 'Right Form of Verbs' },
+        { unit: 'Unit 2', lessonNo: 'Grammar 1', title: 'Tense & Aspect in Context' },
+        { unit: 'Unit 2', lessonNo: 'Grammar 2', title: 'Changing Sentences' },
+        { unit: 'Unit 3', lessonNo: 'Writing 1', title: 'Formal Application Writing' }
+      ]
+    };
+
+    function generateMonthLessonsFor(ym, classes, existingLessons = []) {
+      const existingKeys = new Set(existingLessons.map(l => `${l.date}_${l.classId}`));
+      const dates = getSunThuDatesInMonth(ym);
+      const created = [];
+      dates.forEach((dInfo, idx) => {
+        classes.forEach((cls, ci) => {
+          if (existingKeys.has(`${dInfo.date}_${cls.id}`)) return;
+          const tplList = SAMPLE_TEMPLATES[cls.id] || SAMPLE_TEMPLATES.c1;
+          const tpl = tplList[idx % tplList.length];
+          created.push({
+            id: makeId(),
+            date: dInfo.date,
+            classId: cls.id,
+            paper: cls.defaultPaper || '1st Paper',
+            dayIndex: dInfo.dayIndex,
+            period: PERIODS[ci] || '1st Period',
+            unit: tpl.unit,
+            lessonNo: tpl.lessonNo,
+            title: tpl.title,
+            status: 'pending',
+            note: '',
+            planMeta: null
+          });
+        });
+      });
+      return created;
+    }
+
+    function getDefaultData() {
+      const ym = getCurrentMonthStr();
+      const subjects = ['English 1st Paper', 'English 2nd Paper'];
+      const classes = [
+        { id: 'c1', name: 'Class 6', section: '', defaultPaper: 'English 1st Paper' },
+        { id: 'c2', name: 'Class 7', section: '', defaultPaper: 'English 1st Paper' },
+        { id: 'c3', name: 'Class 8', section: '', defaultPaper: 'English 1st Paper' },
+        { id: 'c4', name: 'Class 9', section: '', defaultPaper: 'English 1st Paper' },
+        { id: 'c5', name: 'Class 10', section: '', defaultPaper: 'English 2nd Paper' }
+      ];
+      return {
+        profile: {
+          appTitle: "Shafiq's English Tracker",
+          appSubtitle: 'Monthly Teaching & Lesson Plan Management',
+          teacherName: 'Md. Shafiqul Islam',
+          designation: 'Assistant Teacher (English)',
+          degree: 'B.A (Hons), B.Ed, M.A in English, M.Ed',
+          school: 'Ashta Mahamaya Pathsala High School',
+          customLogo: null
+        },
+        selectedMonth: ym,
+        subjects,
+        classes,
+        lessons: generateMonthLessonsFor(ym, classes, []),
+        monthlyNotes: {}
+      };
+    }
+
+    // ==============================
+    // IndexedDB Helper
+    // ==============================
+    function openPlanDB() {
+      return new Promise((resolve, reject) => {
+        if (!('indexedDB' in window)) return reject(new Error('IndexedDB unsupported'));
+        const req = indexedDB.open(IDB_NAME, 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(IDB_STORE)) db.createObjectStore(IDB_STORE);
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+    async function idbPutPlan(id, record) {
+      const db = await openPlanDB();
+      return new Promise((res, rej) => {
+        const tx = db.transaction(IDB_STORE, 'readwrite');
+        tx.objectStore(IDB_STORE).put(record, id);
+        tx.oncomplete = () => res(true);
+        tx.onerror = () => rej(tx.error);
+      });
+    }
+    async function idbGetPlan(id) {
+      const db = await openPlanDB();
+      return new Promise((res, rej) => {
+        const tx = db.transaction(IDB_STORE, 'readonly');
+        const req = tx.objectStore(IDB_STORE).get(id);
+        req.onsuccess = () => res(req.result || null);
+        req.onerror = () => rej(req.error);
+      });
+    }
+    async function idbDeletePlan(id) {
+      const db = await openPlanDB();
+      return new Promise((res, rej) => {
+        const tx = db.transaction(IDB_STORE, 'readwrite');
+        tx.objectStore(IDB_STORE).delete(id);
+        tx.oncomplete = () => res(true);
+        tx.onerror = () => rej(tx.error);
+      });
+    }
+    async function idbClearAllPlans() {
+      const db = await openPlanDB();
+      return new Promise((res, rej) => {
+        const tx = db.transaction(IDB_STORE, 'readwrite');
+        tx.objectStore(IDB_STORE).clear();
+        tx.oncomplete = () => res(true);
+        tx.onerror = () => rej(tx.error);
+      });
+    }
+
+    // ==============================
+    // App State
+    // ==============================
+    let state = loadState();
+    let activeTab = 'dashboard';
+    let globalPaperFilter = 'all';
+    let trackerFilterClass = 'all';
+    let trackerFilterWeek = 'all';
+    let trackerFilterDay = 'all';
+    let trackerFilterStatus = 'all';
+    let trackerSearch = '';
+    let trackerViewMode = 'cards';
+    let plansFilterClass = 'all';
+    let plansFilterPaper = 'all';
+    let plansSearch = '';
+    let monthlyChart = null;
+    let currentEditId = null;
+    let currentEditStatus = 'pending';
+    let currentUploadId = null;
+    let uploadMode = 'file';
+    let viewerFontSize = 15;
+    let currentViewerObjectUrl = null;
+    let pendingConfirmAction = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.classes && Array.isArray(parsed.lessons) && parsed.profile) {
+            if (!Array.isArray(parsed.subjects) || !parsed.subjects.length) {
+              parsed.subjects = ['English 1st Paper', 'English 2nd Paper'];
+            }
+            const mapPaper = p => p === '1st Paper' ? 'English 1st Paper' : p === '2nd Paper' ? 'English 2nd Paper' : (p || parsed.subjects[0]);
+            parsed.classes.forEach(c => {
+              if (c.section === undefined) c.section = '';
+              c.defaultPaper = mapPaper(c.defaultPaper);
+              if (!parsed.subjects.includes(c.defaultPaper)) parsed.subjects.push(c.defaultPaper);
+            });
+            parsed.lessons.forEach(l => {
+              l.paper = mapPaper(l.paper);
+              if (!parsed.subjects.includes(l.paper)) parsed.subjects.push(l.paper);
+            });
+            return parsed;
+          }
+        }
+      } catch (e) {}
+      return getDefaultData();
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        showToast('Warning: Browser storage may be full. Please download a backup.');
+      }
+    }
+
+    function getLogoSrc() { return state.profile.customLogo || DEFAULT_LOGO_SRC; }
+
+    function showToast(msg) {
+      const el = document.getElementById('toastBox');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => el.classList.add('hidden'), 3000);
+    }
+
+    function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+      if (id === 'viewerModal' && currentViewerObjectUrl) {
+        URL.revokeObjectURL(currentViewerObjectUrl);
+        currentViewerObjectUrl = null;
+      }
+    }
+    function askConfirm(title, message, onConfirm) {
+      document.getElementById('confirmTitle').textContent = title;
+      document.getElementById('confirmMessage').textContent = message;
+      pendingConfirmAction = onConfirm;
+      openModal('confirmModal');
+    }
+
+    function getClassById(id) { return state.classes.find(c => c.id === id) || state.classes[0]; }
+
+    function getMonthLessons(respectPaperFilter = true) {
+      const ym = state.selectedMonth;
+      return state.lessons
+        .filter(l => (l.date || '').startsWith(ym))
+        .filter(l => !respectPaperFilter || globalPaperFilter === 'all' || l.paper === globalPaperFilter)
+        .sort((a, b) => a.date.localeCompare(b.date) || a.period.localeCompare(b.period) || a.classId.localeCompare(b.classId));
+    }
+
+    function computeStats(list) {
+      const total = list.length;
+      const done = list.filter(l => l.status === 'done').length;
+      const missed = list.filter(l => l.status === 'missed').length;
+      const pending = total - done - missed;
+      const plansCount = list.filter(l => !!l.planMeta).length;
+      const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+      const p1 = list.filter(l => l.paper === '1st Paper').length;
+      const p2 = list.filter(l => l.paper === '2nd Paper').length;
+      return { total, done, missed, pending, plansCount, pct, p1, p2 };
+    }
+
+    function getSubjectsList() {
+      if (!Array.isArray(state.subjects) || !state.subjects.length) {
+        state.subjects = ['English 1st Paper', 'English 2nd Paper'];
+      }
+      return state.subjects;
+    }
+
+    function shortSubjectLabel(paper) {
+      const s = String(paper || '');
+      if (s === 'English 1st Paper') return '1st';
+      if (s === 'English 2nd Paper') return '2nd';
+      return s.length > 10 ? s.slice(0, 9) + '…' : s;
+    }
+
+    function classDisplayName(cls) {
+      if (!cls) return '';
+      return cls.section ? `${cls.name} (${cls.section})` : cls.name;
+    }
+
+    function paperBadgeHtml(paper) {
+      const palettes = [
+        'bg-teal-50 text-teal-800 border-teal-200',
+        'bg-indigo-50 text-indigo-800 border-indigo-200',
+        'bg-amber-50 text-amber-800 border-amber-200',
+        'bg-sky-50 text-sky-800 border-sky-200',
+        'bg-purple-50 text-purple-800 border-purple-200',
+        'bg-emerald-50 text-emerald-800 border-emerald-200'
+      ];
+      const idx = Math.max(0, getSubjectsList().indexOf(paper)) % palettes.length;
+      return `<span class="px-2 py-0.5 rounded-md border text-[10px] font-bold ${palettes[idx]}">${escapeHtml(paper || 'English 1st Paper')}</span>`;
+    }
+
+    function syncAllSubjectDropdowns() {
+      const subjects = getSubjectsList();
+      // Global filter
+      const gSel = document.getElementById('globalPaperFilter');
+      if (gSel) {
+        const cur = globalPaperFilter;
+        gSel.innerHTML = `<option value="all">All Subjects / Papers</option>` +
+          subjects.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
+        gSel.value = (cur === 'all' || subjects.includes(cur)) ? cur : 'all';
+        globalPaperFilter = gSel.value;
+      }
+      // Plans filter
+      const pSel = document.getElementById('plansPaperFilter');
+      if (pSel) {
+        const cur = plansFilterPaper;
+        pSel.innerHTML = `<option value="all">All Subjects / Papers</option>` +
+          subjects.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
+        pSel.value = (cur === 'all' || subjects.includes(cur)) ? cur : 'all';
+        plansFilterPaper = pSel.value;
+      }
+      // Edit modal selector
+      const eSel = document.getElementById('editPaperSelect');
+      if (eSel) {
+        const cur = eSel.value;
+        eSel.innerHTML = subjects.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
+        if (subjects.includes(cur)) eSel.value = cur;
+      }
+    }
+
+    // ==============================
+    // Rendering
+    // ==============================
+    function renderHeaderAndBranding() {
+      const p = state.profile;
+      const logo = getLogoSrc();
+      document.getElementById('appLogoImg').src = logo;
+      document.getElementById('profileCardLogo').src = logo;
+      document.getElementById('cfgLogoPreview').src = logo;
+      document.getElementById('headerAppTitle').textContent = p.appTitle;
+      document.getElementById('headerAppSubtitle').textContent = p.appSubtitle;
+      document.getElementById('headerTeacherLine').textContent = `${p.teacherName} • ${p.designation} • ${p.school}`;
+      document.getElementById('profileCardName').textContent = p.teacherName;
+      document.getElementById('profileCardRole').textContent = p.designation;
+      document.getElementById('profileCardSchool').textContent = p.school;
+      document.getElementById('profileCardDegree').textContent = p.degree;
+      document.getElementById('footerLine').textContent = `${p.appTitle} • ${p.teacherName} • ${p.school}`;
+      document.getElementById('printTitle').textContent = p.appTitle;
+      document.getElementById('printSubtitle').textContent = `${p.teacherName} (${p.degree}) • ${p.designation} • ${p.school}`;
+      const mLabel = formatMonth(state.selectedMonth);
+      document.getElementById('activeMonthLabel').textContent = mLabel;
+      document.getElementById('globalMonthInput').value = state.selectedMonth;
+      syncAllSubjectDropdowns();
+      document.getElementById('dashMonthLabel').textContent = mLabel;
+      document.getElementById('dashPaperChip').textContent = globalPaperFilter === 'all' ? 'All Subjects / Papers' : globalPaperFilter;
+      document.getElementById('printMonthLabel').textContent = `${mLabel} • ${globalPaperFilter === 'all' ? 'All Subjects / Papers' : globalPaperFilter}`;
+      document.title = `${p.appTitle} — ${p.appSubtitle}`;
+    }
+
+    function renderBadges() {
+      const st = computeStats(getMonthLessons(true));
+      const totalPlansAll = state.lessons.filter(l => !!l.planMeta).length;
+      document.getElementById('badgeTotalSlots').textContent = String(st.total);
+      document.getElementById('badgePlansCount').textContent = String(totalPlansAll);
+      document.getElementById('badgeMissedCount').textContent = String(st.missed);
+      document.getElementById('profileCardPlans').textContent = `${totalPlansAll} uploaded`;
+      document.getElementById('cfgPlanStorageCount').textContent = `${totalPlansAll} files`;
+    }
+
+    function renderDashboard() {
+      const mLessons = getMonthLessons(true);
+      const st = computeStats(mLessons);
+
+      document.getElementById('heroCompletionPct').textContent = `${st.pct}%`;
+      document.getElementById('heroProgressBar').style.width = `${st.pct}%`;
+      document.getElementById('heroSubSummary').textContent = st.total > 0
+        ? `${st.done} of ${st.total} scheduled classes completed in ${formatMonth(state.selectedMonth)}.`
+        : `No classes scheduled for ${formatMonth(state.selectedMonth)}. Click "Generate Month" to populate.`;
+
+      const badge = document.getElementById('heroStatusBadge');
+      if (st.total === 0) badge.textContent = 'Empty Month';
+      else if (st.done === st.total) badge.textContent = 'Month Complete';
+      else if (st.done > 0 || st.missed > 0) badge.textContent = 'In Progress';
+      else badge.textContent = 'Ready to Start';
+
+      document.getElementById('statDone').textContent = String(st.done);
+      document.getElementById('statPending').textContent = String(st.pending);
+      document.getElementById('statMissed').textContent = String(st.missed);
+      document.getElementById('statTotal').textContent = String(st.total);
+
+      const countsBySub = {};
+      mLessons.forEach(l => { countsBySub[l.paper] = (countsBySub[l.paper] || 0) + 1; });
+      document.getElementById('dashPaperStatsMini').innerHTML = Object.entries(countsBySub)
+        .slice(0, 4)
+        .map(([name, cnt]) => `<span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">${escapeHtml(shortSubjectLabel(name))}: ${cnt}</span>`)
+        .join('');
+
+      renderQuickDateList();
+      renderDashClassCards(mLessons);
+      renderMonthlyChart(mLessons);
+    }
+
+    function renderQuickDateList() {
+      const dateInput = document.getElementById('dashDateSelect');
+      let selectedDate = dateInput.value;
+      if (!selectedDate || !selectedDate.startsWith(state.selectedMonth)) {
+        const sunThu = getSunThuDatesInMonth(state.selectedMonth);
+        const todayStr = new Date().toISOString().slice(0, 10);
+        if (todayStr.startsWith(state.selectedMonth) && sunThu.some(x => x.date === todayStr)) {
+          selectedDate = todayStr;
+        } else {
+          selectedDate = sunThu[0]?.date || `${state.selectedMonth}-01`;
+        }
+        dateInput.value = selectedDate;
+      }
+
+      const dow = getDayOfWeekFromDate(selectedDate);
+      document.getElementById('dashDateDayHint').textContent = `${formatDate(selectedDate)} • ${ALL_DAYS[dow]}`;
+
+      const list = state.lessons
+        .filter(l => l.date === selectedDate)
+        .filter(l => globalPaperFilter === 'all' || l.paper === globalPaperFilter)
+        .sort((a, b) => a.period.localeCompare(b.period));
+
+      const box = document.getElementById('dashQuickDayList');
+      if (!list.length) {
+        box.innerHTML = `<div class="text-xs text-slate-500 text-center py-6 bg-slate-50 rounded-xl border border-dashed border-slate-200">No classes scheduled on this date.</div>`;
+        return;
+      }
+
+      box.innerHTML = list.map(l => {
+        const cls = getClassById(l.classId);
+        const bg = l.status === 'done' ? 'bg-emerald-50 border-emerald-200' : l.status === 'missed' ? 'bg-rose-50 border-rose-200' : 'bg-slate-50 border-slate-200';
+        return `
+          <div class="rounded-xl border ${bg} p-2.5 flex items-center justify-between gap-2">
+            <div class="min-w-0 flex-1">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="text-xs font-bold text-emerald-950">${escapeHtml(cls.name)}</span>
+                ${paperBadgeHtml(l.paper)}
+                <span class="text-[10px] text-slate-500">${escapeHtml(l.period)}</span>
+              </div>
+              <div class="text-xs text-slate-700 truncate mt-0.5">${escapeHtml(l.unit)} (${escapeHtml(l.lessonNo)}): ${escapeHtml(l.title)}</div>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button data-action="quick-done" data-id="${l.id}" title="Mark Completed"
+                class="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold cursor-pointer ${l.status === 'done' ? 'bg-emerald-700 text-white' : 'bg-white border border-slate-200 text-emerald-700 hover:bg-emerald-50'}">✓</button>
+              <button data-action="quick-missed" data-id="${l.id}" title="Mark Missed"
+                class="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold cursor-pointer ${l.status === 'missed' ? 'bg-rose-600 text-white' : 'bg-white border border-slate-200 text-rose-600 hover:bg-rose-50'}">✕</button>
+              ${l.planMeta
+                ? `<button data-action="view-plan" data-id="${l.id}" class="px-2 h-7 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 text-[11px] font-semibold cursor-pointer">Plan</button>`
+                : `<button data-action="upload-plan" data-id="${l.id}" class="px-2 h-7 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-slate-600 text-[11px] font-medium cursor-pointer">+</button>`
+              }
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderDashClassCards(mLessons) {
+      const box = document.getElementById('dashClassCards');
+      box.innerHTML = state.classes.map(cls => {
+        const list = mLessons.filter(l => l.classId === cls.id);
+        const st = computeStats(list);
+        return `
+          <button data-action="jump-class" data-class="${cls.id}" class="soft-card rounded-2xl p-4 text-left hover:border-emerald-400 hover:shadow-md transition cursor-pointer group">
+            <div class="flex items-center justify-between gap-1 mb-1.5">
+              <span class="text-sm font-bold text-emerald-950 group-hover:text-emerald-700 truncate">${escapeHtml(classDisplayName(cls))}</span>
+              <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800">${st.pct}%</span>
+            </div>
+            <div class="mb-2.5">${paperBadgeHtml(cls.defaultPaper || '1st Paper')}</div>
+            <div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden mb-2.5">
+              <div class="h-full bg-emerald-700 rounded-full transition-all" style="width:${st.pct}%"></div>
+            </div>
+            <div class="flex items-center justify-between text-[11px]">
+              <span class="text-emerald-800 font-semibold">${st.done}/${st.total} Done</span>
+              <span class="${st.missed > 0 ? 'text-rose-600 font-semibold' : 'text-slate-500'}">Missed: ${st.missed}</span>
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderMonthlyChart(mLessons) {
+      const canvas = document.getElementById('monthlyBarChart');
+      if (!canvas || typeof Chart === 'undefined') return;
+      const doneData = [0,0,0,0,0];
+      const pendingData = [0,0,0,0,0];
+      const missedData = [0,0,0,0,0];
+
+      mLessons.forEach(l => {
+        const d = l.dayIndex;
+        if (d < 0 || d > 4) return;
+        if (l.status === 'done') doneData[d]++;
+        else if (l.status === 'missed') missedData[d]++;
+        else pendingData[d]++;
+      });
+
+      const maxVal = Math.max(5, ...doneData.map((v, i) => v + pendingData[i] + missedData[i]));
+
+      if (monthlyChart) {
+        monthlyChart.data.datasets[0].data = doneData;
+        monthlyChart.data.datasets[1].data = pendingData;
+        monthlyChart.data.datasets[2].data = missedData;
+        monthlyChart.options.scales.y.max = maxVal;
+        monthlyChart.update();
+        return;
+      }
+
+      monthlyChart = new Chart(canvas.getContext('2d'), {
+        type: 'bar',
+        data: {
+          labels: DAYS,
+          datasets: [
+            { label: 'Completed', data: doneData, backgroundColor: '#0f6850', borderRadius: 6 },
+            { label: 'Scheduled', data: pendingData, backgroundColor: '#eab308', borderRadius: 6 },
+            { label: 'Missed', data: missedData, backgroundColor: '#e11d48', borderRadius: 6 }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            x: { stacked: true, grid: { display: false } },
+            y: { stacked: true, beginAtZero: true, max: maxVal, ticks: { precision: 0 } }
+          },
+          plugins: {
+            legend: { position: 'bottom', labels: { boxWidth: 12, font: { family: 'Inter, sans-serif' } } }
+          }
+        }
+      });
+    }
+
+    function getFilteredTrackerLessons() {
+      return getMonthLessons(true).filter(l => {
+        if (trackerFilterClass !== 'all' && l.classId !== trackerFilterClass) return false;
+        if (trackerFilterWeek !== 'all' && getWeekNumberInMonth(l.date) !== Number(trackerFilterWeek)) return false;
+        if (trackerFilterDay !== 'all' && l.dayIndex !== Number(trackerFilterDay)) return false;
+        if (trackerFilterStatus !== 'all' && l.status !== trackerFilterStatus) return false;
+        if (trackerSearch.trim()) {
+          const cls = getClassById(l.classId);
+          const q = trackerSearch.trim().toLowerCase();
+          const hay = [cls.name, l.paper, l.date, formatDate(l.date), DAYS[l.dayIndex] || '', l.period, l.unit, l.lessonNo, l.title, l.note, l.planMeta?.name || '']
+            .join(' ').toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    function renderTrackerFilters() {
+      const container = document.getElementById('trackerClassFilter');
+      let html = `<button data-cfilter="all" class="px-3 py-1.5 rounded-xl text-xs font-semibold transition cursor-pointer ${trackerFilterClass === 'all' ? 'bg-emerald-800 text-white shadow-xs' : 'bg-slate-100 text-slate-700 hover:bg-emerald-50'}">All Classes</button>`;
+      state.classes.forEach(cls => {
+        const active = trackerFilterClass === cls.id;
+        html += `<button data-cfilter="${cls.id}" class="px-3 py-1.5 rounded-xl text-xs font-semibold transition cursor-pointer ${active ? 'bg-emerald-800 text-white shadow-xs' : 'bg-slate-100 text-slate-700 hover:bg-emerald-50'}">${escapeHtml(classDisplayName(cls))}</button>`;
+      });
+      container.innerHTML = html;
+
+      const weekSel = document.getElementById('trackerWeekFilter');
+      const prevW = trackerFilterWeek;
+      const weeks = Array.from(new Set(getMonthLessons(false).map(l => getWeekNumberInMonth(l.date)))).sort((a, b) => a - b);
+      weekSel.innerHTML = `<option value="all">All Weeks</option>` +
+        weeks.map(w => `<option value="${w}">Week ${w}</option>`).join('');
+      weekSel.value = weeks.includes(Number(prevW)) ? prevW : 'all';
+      trackerFilterWeek = weekSel.value;
+
+      document.getElementById('trackerDayFilter').value = trackerFilterDay;
+      document.getElementById('trackerStatusFilter').value = trackerFilterStatus;
+    }
+
+    function renderTracker() {
+      renderTrackerFilters();
+      const list = getFilteredTrackerLessons();
+      document.getElementById('trackerCardsContainer').classList.toggle('hidden', trackerViewMode !== 'cards');
+      document.getElementById('trackerCalendarContainer').classList.toggle('hidden', trackerViewMode !== 'calendar');
+      document.getElementById('trackerTableContainer').classList.toggle('hidden', trackerViewMode !== 'table');
+
+      if (trackerViewMode === 'cards') renderTrackerCards(list);
+      else if (trackerViewMode === 'calendar') renderTrackerCalendar(list);
+      else renderTrackerTable(list);
+    }
+
+    function renderTrackerCards(list) {
+      const box = document.getElementById('trackerCardsContainer');
+      if (!list.length) {
+        box.innerHTML = `<div class="soft-card rounded-2xl p-10 text-center space-y-2"><p class="text-base font-bold text-slate-700">No classes match your filters</p><p class="text-xs text-slate-500">Click "Add Lesson" or "Generate Month" to schedule classes.</p></div>`;
+        return;
+      }
+
+      const grouped = {};
+      list.forEach(l => { (grouped[l.date] ||= []).push(l); });
+
+      box.innerHTML = Object.keys(grouped).sort().map(dateStr => {
+        const items = grouped[dateStr];
+        const dow = getDayOfWeekFromDate(dateStr);
+        const wNum = getWeekNumberInMonth(dateStr);
+        const doneC = items.filter(x => x.status === 'done').length;
+
+        return `
+          <div class="soft-card rounded-2xl overflow-hidden">
+            <div class="bg-gradient-to-r from-emerald-900 to-emerald-800 text-white px-5 py-3 flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5">
+                <span class="px-2.5 py-1 rounded-lg bg-white/15 border border-white/20 text-xs font-bold text-amber-200">${ALL_DAYS[dow]}</span>
+                <div>
+                  <h3 class="text-sm sm:text-base font-bold leading-tight">${formatDate(dateStr)}</h3>
+                  <p class="text-[11px] text-emerald-100/80">Week ${wNum} • ${items.length} classes</p>
+                </div>
+              </div>
+              <span class="px-2.5 py-1 rounded-full bg-white/15 text-xs font-semibold">Completed: ${doneC}/${items.length}</span>
+            </div>
+
+            <div class="divide-y divide-slate-100">
+              ${items.map(l => {
+                const cls = getClassById(l.classId);
+                const isDone = l.status === 'done';
+                const isMissed = l.status === 'missed';
+                const isPending = l.status === 'pending';
+                const rowBg = isDone ? 'bg-emerald-50/40' : isMissed ? 'bg-rose-50/40' : 'bg-white';
+
+                return `
+                  <div class="${rowBg} p-4 sm:px-5">
+                    <div class="flex flex-col lg:flex-row lg:items-center gap-3 justify-between">
+                      <div class="min-w-0 flex-1 space-y-1">
+                        <div class="flex flex-wrap items-center gap-1.5">
+                          <span class="px-2 py-0.5 rounded-md bg-emerald-900 text-white text-[11px] font-bold">${escapeHtml(cls.name)}</span>
+                          ${paperBadgeHtml(l.paper)}
+                          <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[11px] font-medium">${escapeHtml(l.period)}</span>
+                          <span class="px-2 py-0.5 rounded-md bg-amber-100 text-amber-900 text-[11px] font-semibold">${escapeHtml(l.unit)} • ${escapeHtml(l.lessonNo)}</span>
+                        </div>
+                        <div class="text-sm sm:text-base font-semibold text-slate-900">${escapeHtml(l.title)}</div>
+                      </div>
+
+                      <div class="flex flex-wrap items-center gap-2 shrink-0">
+                        <div class="inline-flex rounded-xl bg-slate-100 p-1 gap-1">
+                          <button data-action="set-status" data-id="${l.id}" data-status="pending"
+                            class="status-pill px-2.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer ${isPending ? 'bg-amber-500 text-white shadow-xs' : 'text-slate-600 hover:bg-white'}">Scheduled</button>
+                          <button data-action="set-status" data-id="${l.id}" data-status="done"
+                            class="status-pill px-2.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer ${isDone ? 'bg-emerald-700 text-white shadow-xs' : 'text-slate-600 hover:bg-white'}">Completed ✓</button>
+                          <button data-action="set-status" data-id="${l.id}" data-status="missed"
+                            class="status-pill px-2.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer ${isMissed ? 'bg-rose-600 text-white shadow-xs' : 'text-slate-600 hover:bg-white'}">Missed ✗</button>
+                        </div>
+
+                        ${l.planMeta
+                          ? `
+                            <div class="inline-flex items-center gap-1 bg-amber-50 border border-amber-200 rounded-xl p-1">
+                              <button data-action="view-plan" data-id="${l.id}" class="px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-xs font-semibold cursor-pointer">View</button>
+                              <button data-action="upload-plan" data-id="${l.id}" class="px-2 py-1 rounded-lg hover:bg-amber-100 text-amber-900 text-xs font-medium cursor-pointer">Replace</button>
+                              <button data-action="delete-plan" data-id="${l.id}" class="px-1.5 py-1 rounded-lg hover:bg-rose-100 text-rose-600 text-xs font-bold cursor-pointer">✕</button>
+                            </div>
+                          `
+                          : `<button data-action="upload-plan" data-id="${l.id}" class="px-3 py-2 rounded-xl border border-dashed border-emerald-400 bg-emerald-50 hover:bg-emerald-100 text-emerald-900 text-xs font-semibold cursor-pointer">Upload Plan</button>`
+                        }
+
+                        <button data-action="edit-lesson" data-id="${l.id}" title="Edit" class="p-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-slate-600 cursor-pointer">
+                          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                        </button>
+                      </div>
+                    </div>
+
+                    ${l.planMeta ? `<div class="mt-1.5 text-[11px] text-amber-800">Attached plan: <strong>${escapeHtml(l.planMeta.name)}</strong></div>` : ''}
+
+                    ${(isMissed || l.note) ? `
+                      <div class="mt-2.5">
+                        <input type="text" data-action="note-input" data-id="${l.id}" value="${escapeHtml(l.note)}"
+                          placeholder="Write why the class was not held (e.g., Holiday, Meeting, Leave)..."
+                          class="w-full rounded-xl border ${isMissed ? 'border-rose-300 bg-white focus:ring-rose-500' : 'border-slate-200 bg-slate-50 focus:ring-emerald-600'} px-3 py-1.5 text-xs sm:text-sm focus:outline-none focus:ring-2" />
+                      </div>
+                    ` : ''}
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderTrackerCalendar(list) {
+      const grid = document.getElementById('trackerCalendarGrid');
+      const dates = getSunThuDatesInMonth(state.selectedMonth);
+      if (!dates.length) {
+        grid.innerHTML = `<div class="col-span-5 bg-white p-8 text-center text-sm text-slate-500">No dates available.</div>`;
+        return;
+      }
+
+      const byDate = {};
+      list.forEach(l => { (byDate[l.date] ||= []).push(l); });
+
+      let html = '';
+      for (let i = 0; i < dates[0].dayIndex; i++) {
+        html += `<div class="hidden sm:block bg-slate-50 min-h-[120px]"></div>`;
+      }
+
+      dates.forEach(dInfo => {
+        const items = byDate[dInfo.date] || [];
+        html += `
+          <div class="bg-white p-2.5 min-h-[130px] flex flex-col gap-1.5">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-1">
+              <span class="text-xs font-bold text-emerald-950">${dInfo.dayNum} ${MONTHS[Number(state.selectedMonth.split('-')[1])-1].slice(0,3)}</span>
+              <span class="text-[10px] text-slate-400 sm:hidden">${DAYS[dInfo.dayIndex]}</span>
+              <button data-action="add-on-date" data-date="${dInfo.date}" title="Add lesson on this date" class="w-5 h-5 rounded bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-bold leading-none cursor-pointer">+</button>
+            </div>
+            <div class="space-y-1 flex-1">
+              ${items.map(l => {
+                const cls = getClassById(l.classId);
+                const c = l.status === 'done'
+                  ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
+                  : l.status === 'missed'
+                    ? 'bg-rose-50 border-rose-200 text-rose-900'
+                    : 'bg-amber-50/70 border-amber-200 text-slate-800';
+                return `
+                  <button data-action="edit-lesson" data-id="${l.id}" class="w-full text-left rounded-lg border ${c} px-1.5 py-1 text-[10px] leading-tight hover:opacity-85 cursor-pointer">
+                    <div class="font-bold flex items-center justify-between gap-1">
+                      <span class="truncate">${escapeHtml(classDisplayName(cls))} (${escapeHtml(shortSubjectLabel(l.paper))})</span>
+                      <span>${l.status === 'done' ? '✓' : l.status === 'missed' ? '✗' : '•'}</span>
+                    </div>
+                    <div class="truncate opacity-85">${escapeHtml(l.unit)} ${escapeHtml(l.lessonNo)}</div>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      });
+
+      grid.innerHTML = html;
+    }
+
+    function renderTrackerTable(list) {
+      const tbody = document.getElementById('trackerTableBody');
+      if (!list.length) {
+        tbody.innerHTML = `<tr><td colspan="7" class="p-8 text-center text-slate-500">No classes found.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = list.map(l => {
+        const cls = getClassById(l.classId);
+        const stBadge = l.status === 'done'
+          ? '<span class="px-2 py-0.5 rounded bg-emerald-700 text-white text-[10px] font-bold">Completed ✓</span>'
+          : l.status === 'missed'
+            ? '<span class="px-2 py-0.5 rounded bg-rose-600 text-white text-[10px] font-bold">Missed ✗</span>'
+            : '<span class="px-2 py-0.5 rounded bg-amber-100 text-amber-900 text-[10px] font-semibold">Scheduled</span>';
+        return `
+          <tr class="${l.status === 'done' ? 'bg-emerald-50/30' : l.status === 'missed' ? 'bg-rose-50/30' : 'bg-white'}">
+            <td class="p-2.5 border-r border-slate-200 whitespace-nowrap">
+              <div class="font-semibold text-emerald-950">${formatDate(l.date)}</div>
+              <div class="text-[11px] text-slate-500">${ALL_DAYS[getDayOfWeekFromDate(l.date)]}</div>
+            </td>
+            <td class="p-2.5 border-r border-slate-200">
+              <div class="font-bold text-slate-900">${escapeHtml(cls.name)}</div>
+              <div class="mt-0.5">${paperBadgeHtml(l.paper)}</div>
+            </td>
+            <td class="p-2.5 border-r border-slate-200 whitespace-nowrap text-xs">${escapeHtml(l.period)}</td>
+            <td class="p-2.5 border-r border-slate-200">
+              <div class="text-[11px] font-bold text-emerald-800">${escapeHtml(l.unit)} • ${escapeHtml(l.lessonNo)}</div>
+              <div class="text-xs text-slate-800">${escapeHtml(l.title)}</div>
+            </td>
+            <td class="p-2.5 border-r border-slate-200">${stBadge}</td>
+            <td class="p-2.5 border-r border-slate-200 text-xs text-rose-700">${escapeHtml(l.note || '—')}</td>
+            <td class="p-2.5 whitespace-nowrap no-print">
+              <div class="flex gap-1">
+                ${l.planMeta ? `<button data-action="view-plan" data-id="${l.id}" class="px-2 py-1 rounded bg-amber-100 hover:bg-amber-200 text-amber-900 text-[11px] font-semibold cursor-pointer">Plan</button>` : `<button data-action="upload-plan" data-id="${l.id}" class="px-2 py-1 rounded bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-[11px] font-semibold cursor-pointer">+Plan</button>`}
+                <button data-action="edit-lesson" data-id="${l.id}" class="px-2 py-1 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-semibold cursor-pointer">Edit</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderPlansLibrary() {
+      const sel = document.getElementById('plansClassFilter');
+      const prev = sel.value || 'all';
+      sel.innerHTML = `<option value="all">All Classes</option>` +
+        state.classes.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('');
+      sel.value = prev;
+      plansFilterClass = sel.value;
+
+      const items = state.lessons.filter(l => {
+        if (!l.planMeta) return false;
+        if (plansFilterClass !== 'all' && l.classId !== plansFilterClass) return false;
+        if (plansFilterPaper !== 'all' && l.paper !== plansFilterPaper) return false;
+        if (plansSearch.trim()) {
+          const cls = getClassById(l.classId);
+          const q = plansSearch.trim().toLowerCase();
+          return [l.planMeta.name, cls.name, l.paper, l.date, l.unit, l.lessonNo, l.title].join(' ').toLowerCase().includes(q);
+        }
+        return true;
+      });
+
+      const grid = document.getElementById('plansLibraryGrid');
+      if (!items.length) {
+        grid.innerHTML = `<div class="md:col-span-2 lg:col-span-3 soft-card rounded-2xl p-10 text-center space-y-2"><h3 class="text-base font-bold text-slate-800">No lesson plans uploaded yet</h3><p class="text-xs text-slate-500">Go to Monthly Tracker and click "Upload Plan" next to any lesson.</p><button data-action="go-tracker" class="mt-2 px-4 py-2 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-semibold cursor-pointer">Open Monthly Tracker</button></div>`;
+        return;
+      }
+
+      grid.innerHTML = items.map(l => {
+        const cls = getClassById(l.classId);
+        return `
+          <div class="soft-card rounded-2xl p-4 flex flex-col justify-between gap-3">
+            <div>
+              <div class="flex flex-wrap items-center justify-between gap-1.5 mb-2">
+                <div class="flex items-center gap-1.5">
+                  <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-900 text-[11px] font-bold">${escapeHtml(cls.name)}</span>
+                  ${paperBadgeHtml(l.paper)}
+                </div>
+                <span class="text-[10px] font-semibold uppercase px-2 py-0.5 rounded bg-amber-100 text-amber-900">${l.planMeta.isText ? 'TEXT' : escapeHtml((l.planMeta.name.split('.').pop() || 'FILE').toUpperCase())}</span>
+              </div>
+              <h4 class="text-sm font-bold text-slate-900 truncate" title="${escapeHtml(l.planMeta.name)}">${escapeHtml(l.planMeta.name)}</h4>
+              <p class="text-xs text-slate-600 mt-1">${formatDate(l.date)} • ${escapeHtml(l.unit)} (${escapeHtml(l.lessonNo)}): ${escapeHtml(l.title)}</p>
+            </div>
+            <div class="flex items-center gap-2 pt-2 border-t border-slate-100">
+              <button data-action="view-plan" data-id="${l.id}" class="flex-1 py-2 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-semibold cursor-pointer">Present / View</button>
+              <button data-action="upload-plan" data-id="${l.id}" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold cursor-pointer">Replace</button>
+              <button data-action="delete-plan" data-id="${l.id}" class="px-2.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold cursor-pointer">✕</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderMissedView() {
+      const missed = getMonthLessons(true).filter(l => l.status === 'missed');
+      document.getElementById('missedSummaryPill').textContent = `${formatMonth(state.selectedMonth)}: ${missed.length} Missed`;
+      document.getElementById('monthlyGeneralNote').value = state.monthlyNotes[state.selectedMonth] || '';
+
+      const box = document.getElementById('missedListContainer');
+      if (!missed.length) {
+        box.innerHTML = `<div class="soft-card rounded-2xl p-8 text-center"><div class="text-emerald-700 font-bold text-base">Great job! No missed classes this month.</div><p class="text-xs text-slate-500 mt-1">Classes marked "Missed ✗" will appear here with your notes for follow-up.</p></div>`;
+        return;
+      }
+
+      box.innerHTML = missed.map(l => {
+        const cls = getClassById(l.classId);
+        return `
+          <div class="soft-card rounded-2xl p-4 border-l-4 border-l-rose-500 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="space-y-1 flex-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-900 text-xs font-bold">${escapeHtml(cls.name)}</span>
+                ${paperBadgeHtml(l.paper)}
+                <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-xs font-semibold">${formatDate(l.date)} (${ALL_DAYS[getDayOfWeekFromDate(l.date)]}) • ${escapeHtml(l.period)}</span>
+              </div>
+              <div class="text-sm font-bold text-slate-900">${escapeHtml(l.unit)} (${escapeHtml(l.lessonNo)}): ${escapeHtml(l.title)}</div>
+              <div class="text-xs text-rose-800 bg-rose-50 border border-rose-100 rounded-lg px-3 py-1.5">
+                <strong>Reason:</strong> ${l.note ? escapeHtml(l.note) : '<span class="italic text-rose-400">No reason recorded</span>'}
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-2 shrink-0">
+              <button data-action="quick-done" data-id="${l.id}" class="px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold cursor-pointer">Mark Completed ✓</button>
+              <button data-action="edit-lesson" data-id="${l.id}" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold cursor-pointer">Edit Note</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderCustomizeForm() {
+      const p = state.profile;
+      document.getElementById('cfgAppTitle').value = p.appTitle;
+      document.getElementById('cfgAppSubtitle').value = p.appSubtitle;
+      document.getElementById('cfgTeacherName').value = p.teacherName;
+      document.getElementById('cfgDesignation').value = p.designation;
+      document.getElementById('cfgDegree').value = p.degree;
+      document.getElementById('cfgSchool').value = p.school;
+
+      const subjects = getSubjectsList();
+      document.getElementById('cfgSubjectsList').innerHTML = subjects.map((sub, i) => `
+        <div class="flex items-center gap-2 bg-slate-50 p-2 rounded-xl border border-slate-200">
+          <span class="w-6 text-center text-xs font-bold text-amber-700">${i+1}</span>
+          <input type="text" data-sub-idx="${i}" value="${escapeHtml(sub)}" class="flex-1 min-w-0 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs sm:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-amber-500" />
+          <button type="button" data-action="delete-subject" data-idx="${i}" title="Remove subject" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold cursor-pointer">✕</button>
+        </div>
+      `).join('');
+
+      document.getElementById('cfgClassNamesGrid').innerHTML = state.classes.map((cls, i) => `
+        <div class="grid grid-cols-12 items-center gap-2 bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+          <span class="col-span-1 text-xs font-bold text-emerald-800 text-center">${i+1}</span>
+          <input type="text" data-cls-name="${cls.id}" value="${escapeHtml(cls.name)}" placeholder="Class name" class="col-span-4 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+          <input type="text" data-cls-sec="${cls.id}" value="${escapeHtml(cls.section || '')}" placeholder="Section / Sub" class="col-span-2 rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+          <select data-cls-paper="${cls.id}" class="col-span-4 rounded-lg border border-amber-200 bg-amber-50/70 px-2 py-1.5 text-xs font-semibold text-amber-950 focus:outline-none focus:ring-2 focus:ring-amber-500 cursor-pointer">
+            ${subjects.map(s => `<option value="${escapeHtml(s)}" ${(cls.defaultPaper || subjects[0]) === s ? 'selected' : ''}>${escapeHtml(s)}</option>`).join('')}
+          </select>
+          <button type="button" data-action="delete-class" data-class="${cls.id}" title="Remove class" class="col-span-1 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold cursor-pointer">✕</button>
+        </div>
+      `).join('');
+    }
+
+    function renderAll() {
+      renderHeaderAndBranding();
+      renderBadges();
+      document.getElementById('globalMonthBar').classList.toggle('hidden', activeTab === 'customize' || activeTab === 'plans');
+      if (activeTab === 'dashboard') renderDashboard();
+      if (activeTab === 'tracker') renderTracker();
+      if (activeTab === 'plans') renderPlansLibrary();
+      if (activeTab === 'missed') renderMissedView();
+      if (activeTab === 'customize') renderCustomizeForm();
+    }
+
+    function switchTab(tab) {
+      activeTab = tab;
+      document.querySelectorAll('#navTabs .tab-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.tab === tab));
+      ['dashboard', 'tracker', 'plans', 'missed', 'customize'].forEach(t => {
+        document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
+      });
+      renderAll();
+    }
+
+    // ==============================
+    // Actions
+    // ==============================
+    function setLessonStatus(id, status) {
+      const l = state.lessons.find(x => x.id === id);
+      if (!l) return;
+      l.status = status;
+      saveState(); renderAll();
+      if (status === 'done') showToast('Marked as Completed ✓');
+      else if (status === 'missed') showToast('Marked as Missed ✗ — add a reason below.');
+    }
+
+    function syncDayFromDateInput() {
+      const dateStr = document.getElementById('editDateInput').value;
+      const warn = document.getElementById('editWeekendWarning');
+      if (!dateStr) return;
+      const dow = getDayOfWeekFromDate(dateStr);
+      if (dow >= 0 && dow <= 4) {
+        document.getElementById('editDaySelect').value = String(dow);
+        warn.classList.add('hidden');
+      } else {
+        warn.classList.remove('hidden');
+      }
+    }
+
+    function openLessonModal(lessonId = null, presetDate = null) {
+      const clsSelect = document.getElementById('editClassSelect');
+      clsSelect.innerHTML = state.classes.map(c => `<option value="${c.id}">${escapeHtml(classDisplayName(c))}</option>`).join('');
+      syncAllSubjectDropdowns();
+      document.getElementById('quickAddSubjectBox').classList.add('hidden');
+      document.getElementById('quickAddSubjectInput').value = '';
+      const delBtn = document.getElementById('btnDeleteLesson');
+
+      if (lessonId) {
+        const l = state.lessons.find(x => x.id === lessonId);
+        if (!l) return;
+        currentEditId = l.id;
+        currentEditStatus = l.status;
+        document.getElementById('editModalTitle').textContent = 'Edit Lesson';
+        clsSelect.value = l.classId;
+        document.getElementById('editPaperSelect').value = l.paper || '1st Paper';
+        document.getElementById('editDateInput').value = l.date;
+        document.getElementById('editDaySelect').value = String(l.dayIndex);
+        document.getElementById('editPeriodSelect').value = PERIODS.includes(l.period) ? l.period : '1st Period';
+        document.getElementById('editUnit').value = l.unit || '';
+        document.getElementById('editLessonNo').value = l.lessonNo || '';
+        document.getElementById('editTitle').value = l.title || '';
+        document.getElementById('editNote').value = l.note || '';
+        delBtn.classList.remove('hidden');
+      } else {
+        currentEditId = null;
+        currentEditStatus = 'pending';
+        document.getElementById('editModalTitle').textContent = 'Add New Lesson';
+        const firstCls = state.classes[0];
+        clsSelect.value = firstCls.id;
+        document.getElementById('editPaperSelect').value = firstCls.defaultPaper || '1st Paper';
+        document.getElementById('editDateInput').value = presetDate || document.getElementById('dashDateSelect').value || `${state.selectedMonth}-01`;
+        document.getElementById('editPeriodSelect').value = '1st Period';
+        document.getElementById('editUnit').value = '';
+        document.getElementById('editLessonNo').value = '';
+        document.getElementById('editTitle').value = '';
+        document.getElementById('editNote').value = '';
+        delBtn.classList.add('hidden');
+      }
+      syncDayFromDateInput();
+      updateEditStatusButtons();
+      openModal('editLessonModal');
+    }
+
+    function updateEditStatusButtons() {
+      document.querySelectorAll('#editStatusGroup .status-choice').forEach(btn => {
+        const st = btn.dataset.status;
+        btn.className = 'status-choice py-2 rounded-xl text-xs font-semibold border cursor-pointer transition';
+        if (st === currentEditStatus) {
+          if (st === 'done') btn.classList.add('bg-emerald-700', 'text-white', 'border-emerald-700');
+          else if (st === 'missed') btn.classList.add('bg-rose-600', 'text-white', 'border-rose-600');
+          else btn.classList.add('bg-amber-500', 'text-white', 'border-amber-500');
+        } else {
+          btn.classList.add('bg-slate-50', 'text-slate-600', 'border-slate-200', 'hover:bg-slate-100');
+        }
+      });
+    }
+
+    function openUploadPlanModal(id) {
+      const l = state.lessons.find(x => x.id === id);
+      if (!l) return;
+      currentUploadId = id;
+      const cls = getClassById(l.classId);
+      document.getElementById('uploadModalSub').textContent = `${cls.name} (${l.paper}) • ${formatDate(l.date)} • ${l.unit} (${l.lessonNo})`;
+      document.getElementById('planFileInput').value = '';
+      document.getElementById('planFileSelectedInfo').classList.add('hidden');
+      document.getElementById('planTextTitle').value = `${cls.name} - ${l.paper} - ${l.unit} ${l.lessonNo}`;
+      document.getElementById('planTextBody').value = '';
+      setUploadMode('file');
+      openModal('uploadPlanModal');
+    }
+
+    function setUploadMode(mode) {
+      uploadMode = mode;
+      document.getElementById('uploadTabFile').className = mode === 'file' ? 'flex-1 py-2 rounded-lg text-xs font-semibold bg-white text-emerald-900 shadow-xs cursor-pointer' : 'flex-1 py-2 rounded-lg text-xs font-semibold text-slate-600 cursor-pointer';
+      document.getElementById('uploadTabText').className = mode === 'text' ? 'flex-1 py-2 rounded-lg text-xs font-semibold bg-white text-emerald-900 shadow-xs cursor-pointer' : 'flex-1 py-2 rounded-lg text-xs font-semibold text-slate-600 cursor-pointer';
+      document.getElementById('uploadFilePane').classList.toggle('hidden', mode !== 'file');
+      document.getElementById('uploadTextPane').classList.toggle('hidden', mode !== 'text');
+    }
+
+    async function saveUploadedPlan() {
+      const l = state.lessons.find(x => x.id === currentUploadId);
+      if (!l) return;
+
+      if (uploadMode === 'file') {
+        const file = document.getElementById('planFileInput').files?.[0];
+        if (!file) return showToast('Please choose a file first.');
+        if (file.size > 8 * 1024 * 1024) return showToast('File size must be under 8 MB.');
+        try {
+          const buf = await file.arrayBuffer();
+          await idbPutPlan(currentUploadId, { isText: false, name: file.name, type: file.type || 'application/octet-stream', size: file.size, data: buf, updatedAt: new Date().toISOString() });
+          l.planMeta = { isText: false, name: file.name, type: file.type || 'application/octet-stream', size: file.size, updatedAt: new Date().toISOString() };
+          saveState(); closeModal('uploadPlanModal'); renderAll(); showToast('Lesson plan uploaded!');
+        } catch (err) {
+          showToast('Could not save file. Try the Write Text Plan option.');
+        }
+      } else {
+        const title = document.getElementById('planTextTitle').value.trim() || 'Lesson Plan';
+        const body = document.getElementById('planTextBody').value.trim();
+        if (!body) return showToast('Please enter lesson plan content.');
+        try {
+          await idbPutPlan(currentUploadId, { isText: true, name: title, type: 'text/plain', size: body.length, text: body, updatedAt: new Date().toISOString() });
+          l.planMeta = { isText: true, name: title, type: 'text/plain', size: body.length, updatedAt: new Date().toISOString() };
+          saveState(); closeModal('uploadPlanModal'); renderAll(); showToast('Text lesson plan saved!');
+        } catch (err) {
+          showToast('Failed to save text lesson plan.');
+        }
+      }
+    }
+
+    async function viewLessonPlan(id) {
+      const l = state.lessons.find(x => x.id === id);
+      if (!l || !l.planMeta) return;
+      const cls = getClassById(l.classId);
+      try {
+        const rec = await idbGetPlan(id);
+        if (!rec) return showToast('File not found. Please upload again.');
+
+        document.getElementById('viewerTitle').textContent = rec.name;
+        document.getElementById('viewerMeta').textContent = `${cls.name} (${l.paper}) • ${formatDate(l.date)} • ${l.unit} (${l.lessonNo}): ${l.title}`;
+
+        const body = document.getElementById('viewerBody');
+        const btnDl = document.getElementById('btnDownloadPlan');
+        const fMinus = document.getElementById('btnFontMinus');
+        const fPlus = document.getElementById('btnFontPlus');
+
+        if (currentViewerObjectUrl) { URL.revokeObjectURL(currentViewerObjectUrl); currentViewerObjectUrl = null; }
+
+        if (rec.isText) {
+          fMinus.classList.remove('hidden'); fPlus.classList.remove('hidden'); btnDl.classList.add('hidden');
+          viewerFontSize = 15;
+          body.innerHTML = `<div id="viewerTextContent" class="bg-white rounded-2xl p-6 sm:p-8 shadow-xs border border-slate-200 whitespace-pre-wrap leading-relaxed text-slate-800" style="font-size:${viewerFontSize}px">${escapeHtml(rec.text)}</div>`;
+        } else {
+          fMinus.classList.add('hidden'); fPlus.classList.add('hidden');
+          const blob = new Blob([rec.data], { type: rec.type });
+          currentViewerObjectUrl = URL.createObjectURL(blob);
+          btnDl.href = currentViewerObjectUrl; btnDl.download = rec.name; btnDl.classList.remove('hidden');
+
+          if (rec.type.startsWith('image/')) {
+            body.innerHTML = `<div class="flex justify-center"><img src="${currentViewerObjectUrl}" alt="${escapeHtml(rec.name)}" class="max-w-full h-auto rounded-xl shadow-md border border-slate-200 bg-white" /></div>`;
+          } else if (rec.type === 'application/pdf' || rec.name.toLowerCase().endsWith('.pdf')) {
+            body.innerHTML = `<iframe src="${currentViewerObjectUrl}" class="w-full h-[72vh] rounded-xl border border-slate-200 bg-white" title="${escapeHtml(rec.name)}"></iframe>`;
+          } else if (rec.type.startsWith('text/') || rec.name.toLowerCase().endsWith('.txt') || rec.name.toLowerCase().endsWith('.md')) {
+            const text = await blob.text();
+            fMinus.classList.remove('hidden'); fPlus.classList.remove('hidden');
+            viewerFontSize = 15;
+            body.innerHTML = `<div id="viewerTextContent" class="bg-white rounded-2xl p-6 shadow-xs border border-slate-200 whitespace-pre-wrap leading-relaxed text-slate-800" style="font-size:${viewerFontSize}px">${escapeHtml(text)}</div>`;
+          } else {
+            body.innerHTML = `<div class="bg-white rounded-2xl p-8 text-center border border-slate-200 space-y-3"><div class="text-base font-bold text-emerald-950">${escapeHtml(rec.name)}</div><p class="text-sm text-slate-600">Preview is not supported for this file format. Click <strong>Download</strong> above to open it.</p></div>`;
+          }
+        }
+        openModal('viewerModal');
+      } catch (err) {
+        showToast('Unable to open lesson plan.');
+      }
+    }
+
+    function deleteLessonPlan(id) {
+      askConfirm('Delete Lesson Plan', 'Are you sure you want to remove the attached lesson plan?', async () => {
+        try { await idbDeletePlan(id); } catch (e) {}
+        const l = state.lessons.find(x => x.id === id);
+        if (l) l.planMeta = null;
+        saveState(); renderAll(); showToast('Lesson plan deleted.');
+      });
+    }
+
+    function exportBackup() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `english-tracker-backup-${new Date().toISOString().slice(0,10)}.json`;
+      document.body.appendChild(a); a.click(); a.remove();
+      URL.revokeObjectURL(url);
+      showToast('Backup JSON downloaded!');
+    }
+
+    function handleRestoreFile(file) {
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result));
+          if (!parsed.classes || !Array.isArray(parsed.lessons) || !parsed.profile) throw new Error('Invalid');
+          state = parsed; saveState(); renderAll(); showToast('Backup restored successfully!');
+        } catch (e) {
+          showToast('Please select a valid backup JSON file.');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function handleLogoUpload(file) {
+      if (!file.type.startsWith('image/')) return showToast('Please choose an image file.');
+      const reader = new FileReader();
+      reader.onload = () => {
+        state.profile.customLogo = String(reader.result);
+        saveState(); renderHeaderAndBranding(); showToast('Custom logo updated!');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // ==============================
+    // Events
+    // ==============================
+    function initEvents() {
+      document.getElementById('navTabs').addEventListener('click', e => {
+        const btn = e.target.closest('button[data-tab]');
+        if (btn) switchTab(btn.dataset.tab);
+      });
+
+      document.getElementById('btnPrevMonth').addEventListener('click', () => {
+        state.selectedMonth = shiftMonth(state.selectedMonth, -1); saveState(); renderAll();
+      });
+      document.getElementById('btnNextMonth').addEventListener('click', () => {
+        state.selectedMonth = shiftMonth(state.selectedMonth, 1); saveState(); renderAll();
+      });
+      document.getElementById('globalMonthInput').addEventListener('change', e => {
+        if (e.target.value) { state.selectedMonth = e.target.value; saveState(); renderAll(); }
+      });
+      document.getElementById('globalPaperFilter').addEventListener('change', e => {
+        globalPaperFilter = e.target.value; renderAll();
+      });
+
+      document.getElementById('btnQuickAdd').addEventListener('click', () => openLessonModal(null));
+      document.getElementById('btnTrackerAddLesson').addEventListener('click', () => openLessonModal(null));
+      document.getElementById('btnHeaderCustomize').addEventListener('click', () => switchTab('customize'));
+      document.getElementById('btnChangeLogo').addEventListener('click', () => document.getElementById('logoFileInput').click());
+      document.getElementById('btnCfgUploadLogo').addEventListener('click', () => document.getElementById('logoFileInput').click());
+      document.getElementById('btnCfgResetLogo').addEventListener('click', () => {
+        state.profile.customLogo = null; saveState(); renderHeaderAndBranding(); showToast('Restored default logo.');
+      });
+
+      document.getElementById('logoFileInput').addEventListener('change', e => {
+        if (e.target.files?.[0]) handleLogoUpload(e.target.files[0]);
+        e.target.value = '';
+      });
+
+      document.getElementById('btnGenerateMonth').addEventListener('click', () => {
+        const added = generateMonthLessonsFor(state.selectedMonth, state.classes, state.lessons);
+        if (!added.length) return showToast(`${formatMonth(state.selectedMonth)} already has all slots scheduled.`);
+        state.lessons.push(...added); saveState(); renderAll();
+        showToast(`Added ${added.length} classes for ${formatMonth(state.selectedMonth)}!`);
+      });
+
+      document.getElementById('btnBackup').addEventListener('click', exportBackup);
+      document.getElementById('btnRestore').addEventListener('click', () => document.getElementById('restoreFileInput').click());
+      document.getElementById('restoreFileInput').addEventListener('change', e => {
+        if (e.target.files?.[0]) handleRestoreFile(e.target.files[0]);
+        e.target.value = '';
+      });
+
+      // PWA Install Button
+      document.getElementById('btnInstallApp').addEventListener('click', async () => {
+        if (deferredInstallPrompt) {
+          deferredInstallPrompt.prompt();
+          const choice = await deferredInstallPrompt.userChoice;
+          if (choice.outcome === 'accepted') showToast('App installed! Open from Home Screen.');
+          deferredInstallPrompt = null;
+        } else {
+          openModal('installGuideModal');
+        }
+      });
+
+      document.getElementById('btnPrint').addEventListener('click', () => {
+        switchTab('tracker'); trackerViewMode = 'table'; renderTracker();
+        setTimeout(() => window.print(), 200);
+      });
+
+      document.getElementById('btnGuide').addEventListener('click', () => openModal('guideModal'));
+
+      document.getElementById('dashDateSelect').addEventListener('change', e => {
+        if (e.target.value && !e.target.value.startsWith(state.selectedMonth)) {
+          state.selectedMonth = e.target.value.slice(0, 7); saveState(); renderAll();
+        } else renderQuickDateList();
+      });
+      document.getElementById('btnGoToTracker').addEventListener('click', () => switchTab('tracker'));
+
+      document.getElementById('trackerClassFilter').addEventListener('click', e => {
+        const btn = e.target.closest('button[data-cfilter]');
+        if (btn) { trackerFilterClass = btn.dataset.cfilter; renderTracker(); }
+      });
+      document.getElementById('trackerWeekFilter').addEventListener('change', e => { trackerFilterWeek = e.target.value; renderTracker(); });
+      document.getElementById('trackerDayFilter').addEventListener('change', e => { trackerFilterDay = e.target.value; renderTracker(); });
+      document.getElementById('trackerStatusFilter').addEventListener('change', e => { trackerFilterStatus = e.target.value; renderTracker(); });
+      document.getElementById('trackerSearchInput').addEventListener('input', e => { trackerSearch = e.target.value; renderTracker(); });
+
+      const viewBtns = {
+        cards: document.getElementById('btnViewCards'),
+        calendar: document.getElementById('btnViewCalendar'),
+        table: document.getElementById('btnViewTable')
+      };
+      Object.entries(viewBtns).forEach(([mode, btn]) => {
+        btn.addEventListener('click', () => {
+          trackerViewMode = mode;
+          Object.entries(viewBtns).forEach(([m, b]) => {
+            b.className = m === mode
+              ? 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-emerald-900 shadow-xs cursor-pointer'
+              : 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-emerald-900 cursor-pointer';
+          });
+          renderTracker();
+        });
+      });
+
+      document.getElementById('plansClassFilter').addEventListener('change', renderPlansLibrary);
+      document.getElementById('plansPaperFilter').addEventListener('change', e => { plansFilterPaper = e.target.value; renderPlansLibrary(); });
+      document.getElementById('plansSearchInput').addEventListener('input', e => { plansSearch = e.target.value; renderPlansLibrary(); });
+
+      document.getElementById('monthlyGeneralNote').addEventListener('input', e => {
+        state.monthlyNotes[state.selectedMonth] = e.target.value; saveState();
+        const saved = document.getElementById('monthlyNoteSaved');
+        saved.classList.remove('opacity-0');
+        clearTimeout(saved._t);
+        saved._t = setTimeout(() => saved.classList.add('opacity-0'), 1400);
+      });
+
+      // Add custom subject from Customize tab
+      document.getElementById('btnAddCustomSubject').addEventListener('click', () => {
+        const input = document.getElementById('cfgNewSubjectInput');
+        const val = input.value.trim();
+        if (!val) return showToast('Enter a subject or paper name.');
+        const list = getSubjectsList();
+        if (list.includes(val)) return showToast('That subject/paper already exists.');
+        list.push(val);
+        input.value = '';
+        saveState();
+        renderAll();
+        showToast(`Added "${val}"!`);
+      });
+
+      // Add new class row from Customize tab
+      document.getElementById('btnAddClassRow').addEventListener('click', () => {
+        const nextNum = state.classes.length + 1;
+        state.classes.push({
+          id: 'c_' + Date.now().toString(36),
+          name: `Class ${nextNum + 5}`,
+          section: '',
+          defaultPaper: getSubjectsList()[0]
+        });
+        saveState();
+        renderAll();
+        showToast('New class added! Edit its name & save.');
+      });
+
+      // Quick add custom subject inside Edit Lesson modal
+      document.getElementById('btnQuickAddSubjectModal').addEventListener('click', () => {
+        const box = document.getElementById('quickAddSubjectBox');
+        box.classList.toggle('hidden');
+        if (!box.classList.contains('hidden')) document.getElementById('quickAddSubjectInput').focus();
+      });
+      document.getElementById('btnConfirmQuickSubject').addEventListener('click', () => {
+        const input = document.getElementById('quickAddSubjectInput');
+        const val = input.value.trim();
+        if (!val) return showToast('Enter a subject or paper name.');
+        const list = getSubjectsList();
+        if (!list.includes(val)) list.push(val);
+        saveState();
+        syncAllSubjectDropdowns();
+        document.getElementById('editPaperSelect').value = val;
+        input.value = '';
+        document.getElementById('quickAddSubjectBox').classList.add('hidden');
+        showToast(`Selected "${val}"!`);
+      });
+
+      document.getElementById('btnSaveSettings').addEventListener('click', () => {
+        state.profile.appTitle = document.getElementById('cfgAppTitle').value.trim() || "Shafiq's English Tracker";
+        state.profile.appSubtitle = document.getElementById('cfgAppSubtitle').value.trim();
+        state.profile.teacherName = document.getElementById('cfgTeacherName').value.trim();
+        state.profile.designation = document.getElementById('cfgDesignation').value.trim();
+        state.profile.degree = document.getElementById('cfgDegree').value.trim();
+        state.profile.school = document.getElementById('cfgSchool').value.trim();
+
+        // Save renamed subjects and propagate renames to lessons/classes
+        const oldSubjects = [...getSubjectsList()];
+        const newSubjects = [];
+        const renameMap = {};
+        oldSubjects.forEach((oldName, i) => {
+          const input = document.querySelector(`[data-sub-idx="${i}"]`);
+          const nextName = (input && input.value.trim()) ? input.value.trim() : oldName;
+          renameMap[oldName] = nextName;
+          if (!newSubjects.includes(nextName)) newSubjects.push(nextName);
+        });
+        state.subjects = newSubjects.length ? newSubjects : ['English 1st Paper', 'English 2nd Paper'];
+        state.lessons.forEach(l => {
+          if (renameMap[l.paper]) l.paper = renameMap[l.paper];
+        });
+
+        state.classes.forEach(cls => {
+          const nInput = document.querySelector(`[data-cls-name="${cls.id}"]`);
+          const secInput = document.querySelector(`[data-cls-sec="${cls.id}"]`);
+          const pSelect = document.querySelector(`[data-cls-paper="${cls.id}"]`);
+          if (nInput && nInput.value.trim()) cls.name = nInput.value.trim();
+          if (secInput) cls.section = secInput.value.trim();
+          if (pSelect) cls.defaultPaper = renameMap[pSelect.value] || pSelect.value;
+        });
+
+        saveState(); renderAll(); showToast('Settings saved successfully!');
+      });
+
+      document.getElementById('btnResetDemo').addEventListener('click', () => {
+        askConfirm('Reset to Default', 'All custom lessons, notes, and uploaded plans will be cleared. Continue?', async () => {
+          try { await idbClearAllPlans(); } catch (e) {}
+          state = getDefaultData(); saveState(); renderAll(); showToast('App reset to defaults.');
+        });
+      });
+
+      document.getElementById('editClassSelect').addEventListener('change', e => {
+        if (!currentEditId) {
+          document.getElementById('editPaperSelect').value = getClassById(e.target.value).defaultPaper || '1st Paper';
+        }
+      });
+      document.getElementById('editDateInput').addEventListener('change', syncDayFromDateInput);
+      document.getElementById('editStatusGroup').addEventListener('click', e => {
+        const btn = e.target.closest('button[data-status]');
+        if (btn) { currentEditStatus = btn.dataset.status; updateEditStatusButtons(); }
+      });
+
+      document.getElementById('btnSaveLessonEdit').addEventListener('click', () => {
+        const classId = document.getElementById('editClassSelect').value;
+        const paper = document.getElementById('editPaperSelect').value;
+        const date = document.getElementById('editDateInput').value;
+        const dayIndex = Number(document.getElementById('editDaySelect').value);
+        const period = document.getElementById('editPeriodSelect').value;
+        const unit = document.getElementById('editUnit').value.trim() || 'Unit 1';
+        const lessonNo = document.getElementById('editLessonNo').value.trim() || 'Lesson 1';
+        const title = document.getElementById('editTitle').value.trim() || 'Scheduled Lesson';
+        const note = document.getElementById('editNote').value.trim();
+        if (!date) return showToast('Please pick a date.');
+
+        if (currentEditId) {
+          const l = state.lessons.find(x => x.id === currentEditId);
+          if (l) Object.assign(l, { classId, paper, date, dayIndex, period, unit, lessonNo, title, status: currentEditStatus, note });
+          showToast('Lesson updated!');
+        } else {
+          state.lessons.push({ id: makeId(), classId, paper, date, dayIndex, period, unit, lessonNo, title, status: currentEditStatus, note, planMeta: null });
+          state.selectedMonth = date.slice(0, 7);
+          showToast('New lesson added!');
+        }
+        saveState(); closeModal('editLessonModal'); renderAll();
+      });
+
+      document.getElementById('btnDeleteLesson').addEventListener('click', () => {
+        if (!currentEditId) return;
+        const idToDelete = currentEditId;
+        closeModal('editLessonModal');
+        askConfirm('Delete Lesson', 'Remove this scheduled lesson from the tracker?', async () => {
+          try { await idbDeletePlan(idToDelete); } catch (e) {}
+          state.lessons = state.lessons.filter(x => x.id !== idToDelete);
+          saveState(); renderAll(); showToast('Lesson deleted.');
+        });
+      });
+
+      document.getElementById('uploadTabFile').addEventListener('click', () => setUploadMode('file'));
+      document.getElementById('uploadTabText').addEventListener('click', () => setUploadMode('text'));
+      document.getElementById('planFileInput').addEventListener('change', e => {
+        const f = e.target.files?.[0];
+        const info = document.getElementById('planFileSelectedInfo');
+        if (f) { info.textContent = `Selected: ${f.name} (${Math.round(f.size / 1024)} KB)`; info.classList.remove('hidden'); }
+        else info.classList.add('hidden');
+      });
+      document.getElementById('btnConfirmUploadPlan').addEventListener('click', saveUploadedPlan);
+
+      document.getElementById('btnFontMinus').addEventListener('click', () => {
+        const el = document.getElementById('viewerTextContent');
+        if (el) { viewerFontSize = Math.max(12, viewerFontSize - 2); el.style.fontSize = `${viewerFontSize}px`; }
+      });
+      document.getElementById('btnFontPlus').addEventListener('click', () => {
+        const el = document.getElementById('viewerTextContent');
+        if (el) { viewerFontSize = Math.min(28, viewerFontSize + 2); el.style.fontSize = `${viewerFontSize}px`; }
+      });
+
+      document.getElementById('btnConfirmCancel').addEventListener('click', () => { pendingConfirmAction = null; closeModal('confirmModal'); });
+      document.getElementById('btnConfirmOk').addEventListener('click', () => {
+        const fn = pendingConfirmAction; pendingConfirmAction = null; closeModal('confirmModal');
+        if (typeof fn === 'function') fn();
+      });
+
+      document.body.addEventListener('click', e => {
+        const closeBtn = e.target.closest('[data-close]');
+        if (closeBtn) return closeModal(closeBtn.dataset.close);
+        if (e.target.classList?.contains('modal-backdrop')) return closeModal(e.target.id);
+        const el = e.target.closest('[data-action]');
+        if (!el) return;
+        const { action, id } = el.dataset;
+        if (action === 'quick-done') setLessonStatus(id, 'done');
+        else if (action === 'quick-missed') setLessonStatus(id, 'missed');
+        else if (action === 'set-status') setLessonStatus(id, el.dataset.status);
+        else if (action === 'edit-lesson') openLessonModal(id);
+        else if (action === 'add-on-date') openLessonModal(null, el.dataset.date);
+        else if (action === 'upload-plan') openUploadPlanModal(id);
+        else if (action === 'view-plan') viewLessonPlan(id);
+        else if (action === 'delete-plan') deleteLessonPlan(id);
+        else if (action === 'go-tracker') switchTab('tracker');
+        else if (action === 'delete-subject') {
+          const idx = Number(el.dataset.idx);
+          const list = getSubjectsList();
+          if (list.length <= 1) return showToast('At least one subject/paper is required.');
+          const removed = list[idx];
+          askConfirm('Remove Subject / Paper', `Remove "${removed}" from the selector list? Existing lessons keep their label unless edited.`, () => {
+            list.splice(idx, 1);
+            saveState(); renderAll(); showToast(`Removed "${removed}".`);
+          });
+        }
+        else if (action === 'delete-class') {
+          if (state.classes.length <= 1) return showToast('At least one class is required.');
+          const cid = el.dataset.class;
+          const cls = state.classes.find(c => c.id === cid);
+          if (!cls) return;
+          askConfirm('Remove Class', `Remove "${classDisplayName(cls)}" from the class list?`, () => {
+            state.classes = state.classes.filter(c => c.id !== cid);
+            saveState(); renderAll(); showToast('Class removed.');
+          });
+        }
+        else if (action === 'jump-class') {
+          trackerFilterClass = el.dataset.class; trackerFilterWeek = 'all'; trackerFilterDay = 'all'; switchTab('tracker');
+        }
+      });
+
+      document.body.addEventListener('input', e => {
+        const el = e.target;
+        if (el.dataset?.action === 'note-input' && el.dataset.id) {
+          const l = state.lessons.find(x => x.id === el.dataset.id);
+          if (l) { l.note = el.value; saveState(); }
+        }
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      initEvents();
+      updateInstallButtonVisibility();
+      renderAll();
+    });
+  </script>
+</body>
+</html>

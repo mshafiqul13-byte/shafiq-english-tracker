@@ -1,16 +1,22 @@
 {
   "name": "Shafiq's English Tracker",
-  "short_name": "English Tracker",
+  "short_name": "Shafiq's English Tracker",
   "description": "Monthly Teaching, Class Tracking & Lesson Plan Management for Md. Shafiqul Islam, Assistant Teacher (English), Ashta Mahamaya Pathsala High School.",
-  "start_url": "./index.html",
+  "start_url": "./index.html?source=pwa",
   "scope": "./",
   "display": "standalone",
-  "display_override": ["standalone", "minimal-ui"],
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
   "orientation": "any",
   "theme_color": "#0b5d47",
   "background_color": "#06372a",
   "lang": "en",
-  "categories": ["education", "productivity"],
+  "categories": [
+    "education",
+    "productivity"
+  ],
   "icons": [
     {
       "src": "./icon-192.png",

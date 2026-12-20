@@ -100,6 +100,7 @@
     }
   } catch (e) {}
 </script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" defer></script>
 </head>
 <body class="min-h-screen flex flex-col">
 
@@ -149,6 +150,7 @@
       <div class="flex items-center justify-start xl:justify-center gap-1 overflow-x-auto no-scrollbar py-2" id="navTabs">
         <button data-tab="dashboard" class="tab-btn active shrink-0 px-3 py-2 rounded-xl text-xs sm:text-sm text-slate-600 hover:bg-emerald-50 cursor-pointer">Dashboard</button>
         <button data-tab="tracker" class="tab-btn shrink-0 px-3 py-2 rounded-xl text-xs sm:text-sm text-slate-600 hover:bg-emerald-50 cursor-pointer">Monthly Tracker <span id="badgeTotalSlots" class="ml-1 px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-emerald-100 text-emerald-800">0</span></button>
+        <button data-tab="daytracker" class="tab-btn shrink-0 px-3 py-2 rounded-xl text-xs sm:text-sm text-slate-600 hover:bg-emerald-50 cursor-pointer">Day Tracker <span id="badgeDayCount" class="ml-1 px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-teal-100 text-teal-800">0</span></button>
         <button data-tab="plans" class="tab-btn shrink-0 px-3 py-2 rounded-xl text-xs sm:text-sm text-slate-600 hover:bg-emerald-50 cursor-pointer">Lesson Plans <span id="badgePlansCount" class="ml-1 px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-amber-100 text-amber-800">0</span></button>
         <button data-tab="missed" class="tab-btn shrink-0 px-3 py-2 rounded-xl text-xs sm:text-sm text-slate-600 hover:bg-emerald-50 cursor-pointer">Missed <span id="badgeMissedCount" class="ml-1 px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-rose-100 text-rose-800">0</span></button>
         <button data-tab="students" class="tab-btn shrink-0 px-3 py-2 rounded-xl text-xs sm:text-sm text-slate-600 hover:bg-emerald-50 cursor-pointer">Students <span id="badgeStudentsCount" class="ml-1 px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-sky-100 text-sky-800">0</span></button>
@@ -334,6 +336,35 @@
       </div>
     </section>
 
+    <!-- ============ 2b. DAY TRACKER ============ -->
+    <section id="view-daytracker" class="hidden space-y-5">
+      <div class="soft-card rounded-2xl p-4 sm:p-5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base sm:text-lg font-extrabold text-emerald-950 flex items-center gap-2">
+              Day Tracker
+              <span id="dayWeekdayBadge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-900">Sunday</span>
+            </h2>
+            <p class="text-xs text-slate-500">Track lessons, status, missed reasons & open lesson plans inline for any single day.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btnDayPrev" type="button" class="px-2.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-bold cursor-pointer">◀ Prev</button>
+            <input id="dayTrackerDate" type="date" class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold cursor-pointer" />
+            <button id="btnDayToday" type="button" class="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-200 text-xs font-bold cursor-pointer">Today</button>
+            <button id="btnDayNext" type="button" class="px-2.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-bold cursor-pointer">Next ▶</button>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
+          <div id="daySummaryBar" class="flex flex-wrap gap-1.5 text-[11px] font-bold"></div>
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="dayClassFilter" class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold cursor-pointer"></select>
+            <button id="btnDayAddLesson" type="button" class="px-3.5 py-1.5 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-semibold cursor-pointer">+ Add Lesson on This Day</button>
+          </div>
+        </div>
+      </div>
+      <div id="dayTrackerList" class="space-y-3"></div>
+    </section>
+
     <!-- ============ 3. LESSON PLANS ============ -->
     <section id="view-plans" class="hidden space-y-4">
       <div class="soft-card rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -418,8 +449,8 @@
 
       <div id="attDailyContainer" class="soft-card rounded-2xl overflow-hidden">
         <div class="overflow-x-auto">
-          <table class="w-full text-xs sm:text-sm border-collapse min-w-[820px]">
-            <thead><tr class="bg-emerald-900 text-white"><th class="p-3 text-left">Roll</th><th class="p-3 text-left">Student Name</th><th class="p-3 text-left">Class & Batch</th><th class="p-3 text-left">Overall %</th><th class="p-3 text-left">Homework</th><th class="p-3 text-left">Mark Status (P / A / L / O)</th></tr></thead>
+          <table class="w-full text-xs sm:text-sm border-collapse min-w-[1160px]">
+            <thead><tr class="bg-emerald-900 text-white"><th class="p-3 text-left">Roll</th><th class="p-3 text-left">Student Name</th><th class="p-3 text-left">Class & Batch</th><th class="p-3 text-left">Overall %</th><th class="p-3 text-left">Guardian Phone</th><th class="p-3 text-left">Contact Status</th><th class="p-3 text-left">Contact Note</th><th class="p-3 text-left">Homework</th><th class="p-3 text-left">Mark Status (P / A / L / O)</th></tr></thead>
             <tbody id="attDailyBody" class="divide-y divide-slate-200"></tbody>
           </table>
         </div>
@@ -631,9 +662,22 @@
           <button id="uploadTabFile" type="button" class="flex-1 py-2 rounded-lg text-xs font-semibold bg-white text-emerald-900 shadow-xs cursor-pointer">Upload File</button>
           <button id="uploadTabText" type="button" class="flex-1 py-2 rounded-lg text-xs font-semibold text-slate-600 cursor-pointer">Write Text Plan</button>
         </div>
-        <div id="uploadFilePane" class="space-y-2">
-          <input id="planFileInput" type="file" accept=".pdf,image/*,.txt,.md,.doc,.docx" class="block w-full text-xs text-slate-600 p-3 border border-dashed border-emerald-300 rounded-xl bg-emerald-50/40" />
-          <div id="planFileSelectedInfo" class="hidden text-xs bg-emerald-50 text-emerald-900 rounded-lg px-3 py-1.5"></div>
+        <div id="uploadFilePane" class="space-y-2.5">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <label for="planFileInput" class="flex flex-col items-center justify-center gap-1 p-4 border-2 border-dashed border-emerald-400 rounded-xl bg-emerald-50/60 hover:bg-emerald-50 text-emerald-950 text-xs font-bold cursor-pointer text-center">
+              <span class="text-lg">📄</span>
+              <span>Choose File (PDF / Doc / TXT)</span>
+              <span class="text-[10px] font-normal text-slate-500">Opens File Manager directly</span>
+            </label>
+            <label for="planImageInput" class="flex flex-col items-center justify-center gap-1 p-4 border-2 border-dashed border-amber-300 rounded-xl bg-amber-50/60 hover:bg-amber-50 text-amber-950 text-xs font-bold cursor-pointer text-center">
+              <span class="text-lg">🖼️</span>
+              <span>Choose Image / Photo</span>
+              <span class="text-[10px] font-normal text-slate-500">Opens Gallery / Photos</span>
+            </label>
+          </div>
+          <input id="planFileInput" type="file" class="hidden" />
+          <input id="planImageInput" type="file" accept="image/*" class="hidden" />
+          <div id="planFileSelectedInfo" class="hidden text-xs bg-emerald-50 text-emerald-900 rounded-lg px-3 py-1.5 border border-emerald-200 font-medium"></div>
         </div>
         <div id="uploadTextPane" class="hidden space-y-2">
           <input id="planTextTitle" type="text" placeholder="Plan Title" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm" />
@@ -1164,6 +1208,29 @@
       const el = document.getElementById('toastBox'); el.textContent = msg; el.classList.remove('hidden');
       clearTimeout(el._t); el._t = setTimeout(() => el.classList.add('hidden'), 2800);
     }
+    async function renderPdfPagesInline(pdf, scale) {
+      const wrap = document.getElementById('pdfPagesWrap');
+      if (!wrap || !pdf) return;
+      wrap.innerHTML = '';
+      for (let p = 1; p <= pdf.numPages; p++) {
+        const page = await pdf.getPage(p);
+        const vp = page.getViewport({ scale: scale || 1.4 });
+        const card = document.createElement('div');
+        card.className = 'w-full flex flex-col items-center gap-1';
+        const lbl = document.createElement('div');
+        lbl.className = 'text-[10px] font-bold text-slate-400';
+        lbl.textContent = `Page ${p} / ${pdf.numPages}`;
+        const canvas = document.createElement('canvas');
+        canvas.width = vp.width;
+        canvas.height = vp.height;
+        canvas.className = 'max-w-full h-auto rounded-xl shadow-md bg-white';
+        const ctx = canvas.getContext('2d');
+        await page.render({ canvasContext: ctx, viewport: vp }).promise;
+        card.appendChild(lbl);
+        card.appendChild(canvas);
+        wrap.appendChild(card);
+      }
+    }
     function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
     function closeModal(id) {
       document.getElementById(id).classList.add('hidden');
@@ -1202,7 +1269,7 @@
         const cur = el.value; el.innerHTML = subs.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join('');
         if (subs.includes(cur)) el.value = cur;
       });
-      ['stuClassFilter','attClassFilter','resClassFilter','feeClassFilter','notesClassFilter','plansClassFilter'].forEach(id => populateClassSelect(id, true));
+      ['stuClassFilter','attClassFilter','dayClassFilter','resClassFilter','feeClassFilter','notesClassFilter','plansClassFilter'].forEach(id => populateClassSelect(id, true));
       ['editClassSelect','stuClass','examClass','tnClass','portalClassSelect'].forEach(id => populateClassSelect(id, false));
     }
 
@@ -1253,6 +1320,10 @@
       const mL = getMonthLessons(true);
       const totalPlans = state.lessons.filter(l => !!l.planMeta).length;
       document.getElementById('badgeTotalSlots').textContent = mL.length;
+      const dayElForBadge = document.getElementById('dayTrackerDate');
+      const dayTarget = (dayElForBadge && dayElForBadge.value) ? dayElForBadge.value : todayStr();
+      const dayBadgeEl = document.getElementById('badgeDayCount');
+      if (dayBadgeEl) dayBadgeEl.textContent = state.lessons.filter(l => l.date === dayTarget).length;
       document.getElementById('badgePlansCount').textContent = totalPlans;
       document.getElementById('badgeMissedCount').textContent = mL.filter(l => l.status==='missed').length;
       document.getElementById('badgeStudentsCount').textContent = state.students.length;
@@ -1488,7 +1559,89 @@
       </tr>`).join('') : `<tr><td colspan="7" class="p-8 text-center text-slate-500">No students found. Click "+ Add Student" to begin.</td></tr>`;
     }
 
-    function renderAttendance() {
+        function shiftDateStr(ds, deltaDays) {
+      const [y,m,d] = (ds || todayStr()).split('-').map(Number);
+      const dt = new Date(y, m - 1, d + deltaDays);
+      return `${dt.getFullYear()}-${pad2(dt.getMonth()+1)}-${pad2(dt.getDate())}`;
+    }
+
+    function renderDayTracker() {
+      const dateEl = document.getElementById('dayTrackerDate');
+      if (!dateEl.value) dateEl.value = todayStr();
+      const dt = dateEl.value;
+      const [y,m,d] = dt.split('-').map(Number);
+      const weekday = ALL_DAYS[new Date(y, m - 1, d).getDay()];
+      const isOffDay = (weekday === 'Friday' || weekday === 'Saturday');
+
+      const wb = document.getElementById('dayWeekdayBadge');
+      wb.textContent = isOffDay ? `${weekday} (Weekly Off)` : weekday;
+      wb.className = `px-2.5 py-0.5 rounded-full text-xs font-bold ${isOffDay ? 'bg-amber-100 text-amber-900' : 'bg-emerald-100 text-emerald-900'}`;
+
+      const cf = document.getElementById('dayClassFilter').value || 'all';
+      const lessons = state.lessons
+        .filter(l => l.date === dt && (cf === 'all' || l.classId === cf) && (globalPaperFilter === 'all' || l.subject === globalPaperFilter))
+        .sort((a,b) => PERIODS.indexOf(a.period) - PERIODS.indexOf(b.period));
+
+      const done = lessons.filter(l => l.status === 'completed').length;
+      const missed = lessons.filter(l => l.status === 'missed').length;
+      const pending = lessons.filter(l => !l.status || l.status === 'pending').length;
+      const plans = lessons.filter(l => !!l.planMeta).length;
+
+      document.getElementById('daySummaryBar').innerHTML =
+        `<span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700">Total: ${lessons.length}</span>` +
+        `<span class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-900">Completed: ${done}</span>` +
+        `<span class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-800">Missed: ${missed}</span>` +
+        `<span class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900">Pending: ${pending}</span>` +
+        `<span class="px-2.5 py-1 rounded-lg bg-sky-100 text-sky-900">Plans: ${plans}</span>`;
+
+      const listEl = document.getElementById('dayTrackerList');
+      if (!lessons.length) {
+        listEl.innerHTML = `<div class="soft-card rounded-2xl p-8 text-center space-y-2">
+          <p class="text-sm font-bold text-slate-700">${isOffDay ? `${weekday} is a weekly off day` : 'No lessons scheduled for this day'}</p>
+          <p class="text-xs text-slate-500">Select another date or click below to schedule a lesson for ${formatDate(dt)}.</p>
+          <button data-action="add-on-date" data-date="${dt}" class="mt-2 px-4 py-2 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-semibold cursor-pointer">+ Schedule Lesson</button>
+        </div>`;
+        return;
+      }
+
+      listEl.innerHTML = lessons.map(l => {
+        const cls = getClassById(l.classId);
+        const st = l.status || 'pending';
+        return `<div class="soft-card rounded-2xl p-4 sm:p-5 space-y-3 border-l-4 ${st==='completed'?'border-emerald-600':st==='missed'?'border-rose-500':'border-amber-400'}">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div class="space-y-1 min-w-0 flex-1">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="px-2.5 py-0.5 rounded-full bg-emerald-900 text-white text-[11px] font-bold">${esc(l.period || 'Period')}</span>
+                <span class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-900 border border-emerald-200 text-[11px] font-bold">${esc(classLabel(cls))}</span>
+                <span class="px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-900 border border-amber-200 text-[11px] font-semibold">${esc(l.subject || '')}</span>
+              </div>
+              <h3 class="text-sm sm:text-base font-extrabold text-slate-900">${esc(l.unit || 'Unit')} — ${esc(l.lesson || 'Lesson')}</h3>
+              ${l.topic ? `<p class="text-xs text-slate-600">${esc(l.topic)}</p>` : ''}
+            </div>
+            <div class="inline-flex rounded-xl bg-slate-100 p-1 gap-1 shrink-0">
+              <button data-action="set-status" data-id="${l.id}" data-status="completed" class="px-2.5 py-1.5 rounded-lg text-xs font-bold cursor-pointer ${st==='completed'?'bg-emerald-700 text-white shadow-sm':'text-slate-600 hover:bg-white'}">Completed</button>
+              <button data-action="set-status" data-id="${l.id}" data-status="missed" class="px-2.5 py-1.5 rounded-lg text-xs font-bold cursor-pointer ${st==='missed'?'bg-rose-600 text-white shadow-sm':'text-slate-600 hover:bg-white'}">Missed</button>
+              <button data-action="set-status" data-id="${l.id}" data-status="pending" class="px-2.5 py-1.5 rounded-lg text-xs font-bold cursor-pointer ${st==='pending'?'bg-amber-500 text-white shadow-sm':'text-slate-600 hover:bg-white'}">Pending</button>
+            </div>
+          </div>
+          ${st==='missed' ? `<div class="bg-rose-50 border border-rose-200 rounded-xl p-2.5 flex flex-wrap items-center gap-2">
+            <span class="text-[11px] font-bold text-rose-800 shrink-0">Missed Reason:</span>
+            <input type="text" data-action="day-missed-note" data-id="${l.id}" value="${esc(l.missedNote || '')}" placeholder="Write why this class was missed..." class="flex-1 min-w-[180px] rounded-lg border border-rose-200 bg-white px-2.5 py-1 text-xs text-slate-800" />
+          </div>` : ''}
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
+            <div class="flex flex-wrap items-center gap-2">
+              ${l.planMeta
+                ? `<button data-action="view-plan" data-id="${l.id}" class="px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-500 text-amber-950 text-xs font-bold cursor-pointer">View Plan (${esc(l.planMeta.name)})</button>
+                   <button data-action="delete-plan" data-id="${l.id}" class="px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold cursor-pointer">Remove Plan</button>`
+                : `<button data-action="upload-plan" data-id="${l.id}" class="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-200 text-xs font-bold cursor-pointer">+ Upload Lesson Plan</button>`}
+            </div>
+            <button data-action="edit-lesson" data-id="${l.id}" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold cursor-pointer">Edit Lesson</button>
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+function renderAttendance() {
       const cf = document.getElementById('attClassFilter').value || 'all';
       const dateEl = document.getElementById('attDateInput');
       if (!dateEl.value) dateEl.value = todayStr();
@@ -1501,21 +1654,31 @@
 
       if (attTab==='daily') {
         const dayMap = state.attendance[dt] || {};
-        let P=0, A=0, L=0, O=0, HW=0;
-        students.forEach(s => { const r=dayMap[s.id]; if(r?.status==='P')P++; else if(r?.status==='A')A++; else if(r?.status==='L')L++; else if(r?.status==='O')O++; if(r?.hw)HW++; });
-        document.getElementById('attSummaryBar').innerHTML = `<span class="px-2 py-1 rounded bg-slate-100">Total: ${students.length}</span><span class="px-2 py-1 rounded bg-emerald-100 text-emerald-900">P: ${P}</span><span class="px-2 py-1 rounded bg-rose-100 text-rose-800">A: ${A}</span><span class="px-2 py-1 rounded bg-amber-100 text-amber-900">L: ${L}</span><span class="px-2 py-1 rounded bg-sky-100 text-sky-900">HW: ${HW}</span>`;
+        let P=0, A=0, L=0, O=0, HW=0, CS=0, CU=0;
+        students.forEach(s => { const r=dayMap[s.id]; if(r?.status==='P')P++; else if(r?.status==='A')A++; else if(r?.status==='L')L++; else if(r?.status==='O')O++; if(r?.hw)HW++; if(r?.contactStatus==='successful')CS++; if(r?.contactStatus==='unsuccessful')CU++; });
+        document.getElementById('attSummaryBar').innerHTML = `<span class="px-2 py-1 rounded bg-slate-100">Total: ${students.length}</span><span class="px-2 py-1 rounded bg-emerald-100 text-emerald-900">P: ${P}</span><span class="px-2 py-1 rounded bg-rose-100 text-rose-800">A: ${A}</span><span class="px-2 py-1 rounded bg-amber-100 text-amber-900">L: ${L}</span><span class="px-2 py-1 rounded bg-sky-100 text-sky-900">HW: ${HW}</span><span class="px-2 py-1 rounded bg-teal-100 text-teal-900">Call OK: ${CS}</span><span class="px-2 py-1 rounded bg-rose-50 text-rose-700 border border-rose-200">No Answer: ${CU}</span>`;
         document.getElementById('attDailyBody').innerHTML = students.map(s => {
-          const rec = dayMap[s.id] || { status:'', hw:false };
+          const rec = dayMap[s.id] || { status:'', hw:false, contactStatus:'', contactNote:'' };
           const overall = getStudentAttStats(s.id).pct;
+          const phone = (s.phone || '').trim();
+          const cSt = rec.contactStatus || '';
           return `<tr>
             <td class="p-3 font-bold">${esc(s.roll)}</td>
             <td class="p-3 font-semibold">${esc(s.name)}</td>
             <td class="p-3 text-xs">${esc(getClassById(s.classId).name)} ${s.batch?`(${esc(s.batch)})`:''}</td>
             <td class="p-3 font-bold ${overall>=75?'text-emerald-700':'text-amber-700'}">${overall}%</td>
+            <td class="p-3 whitespace-nowrap">${phone ? `<a href="tel:${esc(phone)}" class="inline-flex items-center gap-1 text-xs font-semibold text-emerald-800 hover:underline">📞 ${esc(phone)}</a>` : `<span class="text-xs text-slate-400">—</span>`}</td>
+            <td class="p-3 whitespace-nowrap">
+              <div class="inline-flex gap-1">
+                <button type="button" data-action="att-contact" data-id="${s.id}" data-cstatus="successful" class="px-2 py-1 rounded-lg text-[11px] font-bold cursor-pointer ${cSt==='successful'?'bg-emerald-700 text-white':'bg-slate-100 text-slate-600 hover:bg-emerald-50'}">Successful</button>
+                <button type="button" data-action="att-contact" data-id="${s.id}" data-cstatus="unsuccessful" class="px-2 py-1 rounded-lg text-[11px] font-bold cursor-pointer ${cSt==='unsuccessful'?'bg-rose-600 text-white':'bg-slate-100 text-slate-600 hover:bg-rose-50'}">Unsuccessful</button>
+              </div>
+            </td>
+            <td class="p-3 min-w-[180px]"><input type="text" data-action="att-contact-note" data-id="${s.id}" value="${esc(rec.contactNote||'')}" placeholder="Call note..." class="w-full rounded-lg border border-slate-200 bg-slate-50 focus:bg-white px-2.5 py-1 text-xs text-slate-800" /></td>
             <td class="p-3"><button data-action="att-hw" data-id="${s.id}" class="px-2.5 py-1 rounded-lg text-xs font-bold cursor-pointer ${rec.hw?'bg-sky-600 text-white':'bg-slate-100 text-slate-600'}">${rec.hw?'Yes':'No'}</button></td>
             <td class="p-3"><div class="inline-flex gap-1">${['P','A','L','O'].map(st => `<button data-action="att-mark" data-id="${s.id}" data-status="${st}" class="px-2.5 py-1 rounded-lg text-xs font-bold cursor-pointer ${rec.status===st?(st==='P'?'bg-emerald-700 text-white':st==='A'?'bg-rose-600 text-white':st==='L'?'bg-amber-500 text-white':'bg-slate-600 text-white'):'bg-slate-100 text-slate-600 hover:bg-slate-200'}">${st==='P'?'Present':st==='A'?'Absent':st==='L'?'Leave':'Off'}</button>`).join('')}</div></td>
           </tr>`;
-        }).join('') || `<tr><td colspan="6" class="p-8 text-center text-slate-500">Add students first to mark attendance.</td></tr>`;
+        }).join('') || `<tr><td colspan="9" class="p-8 text-center text-slate-500">Add students first to mark attendance.</td></tr>`;
       } else {
         const ym = state.selectedMonth;
         const [y,m] = ym.split('-').map(Number);
@@ -1630,9 +1793,10 @@
 
     function renderAll() {
       renderBrandingAndBadges();
-      document.getElementById('globalMonthBar').classList.toggle('hidden', ['customize','plans','courses'].includes(activeTab));
+      document.getElementById('globalMonthBar').classList.toggle('hidden', ['customize','plans','courses','daytracker'].includes(activeTab));
       if (activeTab==='dashboard') renderDashboard();
       if (activeTab==='tracker') renderTracker();
+      if (activeTab==='daytracker') renderDayTracker();
       if (activeTab==='plans') renderPlansLibrary();
       if (activeTab==='missed') renderMissed();
       if (activeTab==='students') renderStudents();
@@ -1647,7 +1811,7 @@
     function switchTab(tab) {
       activeTab = tab;
       document.querySelectorAll('#navTabs .tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab===tab));
-      ['dashboard','tracker','plans','missed','students','attendance','results','fees','notes','courses','customize'].forEach(t => document.getElementById(`view-${t}`).classList.toggle('hidden', t!==tab));
+      ['dashboard','tracker','daytracker','plans','missed','students','attendance','results','fees','notes','courses','customize'].forEach(t => document.getElementById(`view-${t}`).classList.toggle('hidden', t!==tab));
       renderAll();
     }
 
@@ -1828,6 +1992,44 @@
       document.getElementById('btnPrint').addEventListener('click', () => window.print());
       document.getElementById('btnQuickAdd').addEventListener('click', () => openLessonModal(null));
       document.getElementById('btnTrackerAddLesson').addEventListener('click', () => openLessonModal(null));
+      // Day Tracker Controls
+      document.getElementById('btnDayPrev').addEventListener('click', () => { const el=document.getElementById('dayTrackerDate'); el.value = shiftDateStr(el.value||todayStr(), -1); renderBrandingAndBadges(); renderDayTracker(); });
+      document.getElementById('btnDayNext').addEventListener('click', () => { const el=document.getElementById('dayTrackerDate'); el.value = shiftDateStr(el.value||todayStr(), 1); renderBrandingAndBadges(); renderDayTracker(); });
+      document.getElementById('btnDayToday').addEventListener('click', () => { document.getElementById('dayTrackerDate').value = todayStr(); renderBrandingAndBadges(); renderDayTracker(); });
+      document.getElementById('dayTrackerDate').addEventListener('change', () => { renderBrandingAndBadges(); renderDayTracker(); });
+      document.getElementById('dayClassFilter').addEventListener('change', renderDayTracker);
+      document.getElementById('btnDayAddLesson').addEventListener('click', () => { const dt=document.getElementById('dayTrackerDate').value||todayStr(); openLessonModal(null, dt); });
+
+      // Inline note auto-save for Day Tracker missed note & Attendance contact note
+      document.body.addEventListener('change', e => {
+        const el = e.target;
+        if (el.dataset?.action === 'att-contact-note') {
+          const dt = document.getElementById('attDateInput').value || todayStr();
+          const sid = el.dataset.id;
+          state.attendance[dt] ||= {};
+          state.attendance[dt][sid] = { ...(state.attendance[dt][sid] || {}), contactNote: el.value.trim() };
+          saveState();
+          showToast('Contact note saved.');
+        } else if (el.dataset?.action === 'day-missed-note') {
+          const l = state.lessons.find(x => x.id === el.dataset.id);
+          if (l) { l.missedNote = el.value.trim(); saveState(); showToast('Missed reason saved.'); }
+        }
+      });
+
+      // PDF & Image Zoom support on A- / A+
+      const oldFm = document.getElementById('btnFontMinus');
+      const oldFp = document.getElementById('btnFontPlus');
+      if (oldFm && oldFp) {
+        oldFm.addEventListener('click', () => {
+          if (window._currentPdfDoc) { window._currentPdfScale = Math.max(0.8, (window._currentPdfScale||1.4) - 0.25); renderPdfPagesInline(window._currentPdfDoc, window._currentPdfScale); }
+          const img = document.getElementById('viewerImgEl'); if (img) { const cur = parseInt(img.style.width)||100; img.style.width = Math.max(40, cur-20)+'%'; }
+        });
+        oldFp.addEventListener('click', () => {
+          if (window._currentPdfDoc) { window._currentPdfScale = Math.min(2.8, (window._currentPdfScale||1.4) + 0.25); renderPdfPagesInline(window._currentPdfDoc, window._currentPdfScale); }
+          const img = document.getElementById('viewerImgEl'); if (img) { const cur = parseInt(img.style.width)||100; img.style.width = Math.min(220, cur+20)+'%'; }
+        });
+      }
+
       document.getElementById('btnOpenPortal').addEventListener('click', openPortalModal);
       document.getElementById('portalClassSelect').addEventListener('change', updatePortalPreview);
       document.getElementById('portalNoticeInput').addEventListener('input', updatePortalPreview);
@@ -1943,8 +2145,10 @@
       });
       document.getElementById('btnExportAttCsv').addEventListener('click', () => {
         const ym = state.selectedMonth;
-        const rows = [['Roll','Student','Class','Present','Absent','Leave','Homework','Attendance %']];
-        state.students.forEach(s => { const st=getStudentAttStats(s.id,ym); rows.push([s.roll,s.name,getClassById(s.classId).name,st.P,st.A,st.L,st.HW,st.pct+'%']); });
+        const dt = document.getElementById('attDateInput').value || todayStr();
+        const dayMap = state.attendance[dt] || {};
+        const rows = [['Roll','Student','Class','Guardian Phone','Contact Status ('+dt+')','Contact Note ('+dt+')','Present','Absent','Leave','Homework','Attendance %']];
+        state.students.forEach(s => { const st=getStudentAttStats(s.id,ym); const r=dayMap[s.id]||{}; rows.push([s.roll,s.name,getClassById(s.classId).name,s.phone||'',r.contactStatus||'',r.contactNote||'',st.P,st.A,st.L,st.HW,st.pct+'%']); });
         downloadCsv(`attendance-${ym}.csv`, rows);
       });
 
@@ -2066,11 +2270,17 @@
       // Upload plan
       document.getElementById('uploadTabFile').addEventListener('click', () => { uploadMode='file'; document.getElementById('uploadFilePane').classList.remove('hidden'); document.getElementById('uploadTextPane').classList.add('hidden'); });
       document.getElementById('uploadTabText').addEventListener('click', () => { uploadMode='text'; document.getElementById('uploadTextPane').classList.remove('hidden'); document.getElementById('uploadFilePane').classList.add('hidden'); });
-      document.getElementById('planFileInput').addEventListener('change', e => { const f=e.target.files?.[0]; const el=document.getElementById('planFileSelectedInfo'); if(f){ el.textContent=`Selected: ${f.name} (${Math.round(f.size/1024)} KB)`; el.classList.remove('hidden'); } });
+      function handlePlanFilePick(f) {
+        window._selectedPlanFile = f || null;
+        const el = document.getElementById('planFileSelectedInfo');
+        if (f) { el.textContent = `Selected: ${f.name} (${Math.max(1, Math.round(f.size/1024))} KB)`; el.classList.remove('hidden'); }
+      }
+      document.getElementById('planFileInput').addEventListener('change', e => { handlePlanFilePick(e.target.files?.[0]); });
+      document.getElementById('planImageInput').addEventListener('change', e => { handlePlanFilePick(e.target.files?.[0]); });
       document.getElementById('btnConfirmUploadPlan').addEventListener('click', async () => {
         const l=state.lessons.find(x=>x.id===currentUploadId); if(!l)return;
         if(uploadMode==='file'){
-          const f=document.getElementById('planFileInput').files?.[0]; if(!f) return showToast('Select a file.');
+          const f=window._selectedPlanFile || document.getElementById('planFileInput').files?.[0] || document.getElementById('planImageInput').files?.[0]; if(!f) return showToast('Select a file or image.');
           if(f.size>8*1024*1024) return showToast('Max 8 MB.');
           const buf=await f.arrayBuffer();
           await idbPut(currentUploadId,{isText:false,name:f.name,type:f.type||'application/octet-stream',data:buf});
@@ -2102,15 +2312,59 @@
         else if (action==='edit-lesson') openLessonModal(id);
         else if (action==='add-on-date') openLessonModal(null, el.dataset.date);
         else if (action==='jump-class') { trackerFilterClass=el.dataset.class; switchTab('tracker'); }
-        else if (action==='upload-plan') { currentUploadId=id; const l=state.lessons.find(x=>x.id===id); document.getElementById('uploadModalSub').textContent=`${classLabel(getClassById(l.classId))} • ${l.unit} ${l.lessonNo}`; document.getElementById('planTextTitle').value=`${l.unit} ${l.lessonNo}`; document.getElementById('planTextBody').value=''; openModal('uploadPlanModal'); }
+        else if (action==='upload-plan') { currentUploadId=id; const l=state.lessons.find(x=>x.id===id); document.getElementById('uploadModalSub').textContent=`${classLabel(getClassById(l.classId))} • ${l.unit} ${l.lessonNo}`; document.getElementById('planTextTitle').value=`${l.unit} ${l.lessonNo}`; window._selectedPlanFile=null; document.getElementById('planFileInput').value=''; document.getElementById('planImageInput').value=''; document.getElementById('planTextBody').value=''; openModal('uploadPlanModal'); }
         else if (action==='view-plan') {
           const rec=await idbGet(id); if(!rec) return showToast('Plan file not found.');
-          document.getElementById('viewerTitle').textContent=rec.name; document.getElementById('viewerMeta').textContent='';
-          const b=document.getElementById('viewerBody'), dl=document.getElementById('btnDownloadPlan'), fm=document.getElementById('btnFontMinus'), fp=document.getElementById('btnFontPlus');
-          if(currentViewerUrl) URL.revokeObjectURL(currentViewerUrl);
-          if(rec.isText){ fm.classList.remove('hidden'); fp.classList.remove('hidden'); dl.classList.add('hidden'); viewerFontSize=15; b.innerHTML=`<div id="viewerTextContent" class="bg-white rounded-2xl p-6 whitespace-pre-wrap leading-relaxed" style="font-size:15px">${esc(rec.text)}</div>`; }
-          else { fm.classList.add('hidden'); fp.classList.add('hidden'); const blob=new Blob([rec.data],{type:rec.type}); currentViewerUrl=URL.createObjectURL(blob); dl.href=currentViewerUrl; dl.download=rec.name; dl.classList.remove('hidden'); b.innerHTML = rec.type.startsWith('image/') ? `<img src="${currentViewerUrl}" class="max-w-full h-auto mx-auto rounded-xl" />` : `<iframe src="${currentViewerUrl}" class="w-full h-[72vh] rounded-xl bg-white"></iframe>`; }
-          openModal('viewerModal');
+          document.getElementById('viewerTitle').textContent=rec.name;
+          const b=document.getElementById('viewerBody'), dl=document.getElementById('btnDownloadPlan'), fm=document.getElementById('btnFontMinus'), fp=document.getElementById('btnFontPlus'), meta=document.getElementById('viewerMeta');
+          if(currentViewerUrl) { URL.revokeObjectURL(currentViewerUrl); currentViewerUrl=null; }
+          window._currentPdfDoc = null; window._currentPdfScale = 1.4;
+          const fileType = (rec.type || '').toLowerCase();
+          const fileName = (rec.name || '').toLowerCase();
+          const isPdf = fileType === 'application/pdf' || fileName.endsWith('.pdf');
+          const isImg = fileType.startsWith('image/') || /\.(png|jpe?g|webp|gif|bmp)$/.test(fileName);
+          if(rec.isText){
+            meta.textContent='Inline Text View';
+            fm.classList.remove('hidden'); fp.classList.remove('hidden'); dl.classList.add('hidden');
+            viewerFontSize=15;
+            b.innerHTML=`<div id="viewerTextContent" class="bg-white rounded-2xl p-6 whitespace-pre-wrap leading-relaxed shadow-sm" style="font-size:15px">${esc(rec.text)}</div>`;
+            openModal('viewerModal');
+          } else if (isImg) {
+            meta.textContent='Inline Image View';
+            fm.classList.remove('hidden'); fp.classList.remove('hidden'); dl.classList.add('hidden');
+            const blob=new Blob([rec.data],{type:rec.type||'image/png'});
+            currentViewerUrl=URL.createObjectURL(blob);
+            b.innerHTML=`<div class="flex justify-center"><img id="viewerImgEl" src="${currentViewerUrl}" style="width:100%;max-width:100%;height:auto;" class="rounded-xl shadow-sm bg-white" /></div>`;
+            openModal('viewerModal');
+          } else if (isPdf) {
+            meta.textContent='Loading PDF pages inside app...';
+            fm.classList.remove('hidden'); fp.classList.remove('hidden'); dl.classList.add('hidden');
+            b.innerHTML=`<div id="pdfPagesWrap" class="flex flex-col items-center gap-4 py-2"><div class="text-xs font-semibold text-slate-500">Rendering PDF inside viewer (no download needed)...</div></div>`;
+            openModal('viewerModal');
+            try {
+              if (!window.pdfjsLib) throw new Error('PDF.js not loaded');
+              pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+              const copyBuf = rec.data instanceof ArrayBuffer ? rec.data.slice(0) : new Uint8Array(rec.data).buffer;
+              const pdf = await pdfjsLib.getDocument({ data: copyBuf }).promise;
+              window._currentPdfDoc = pdf;
+              meta.textContent = `${pdf.numPages} page${pdf.numPages>1?'s':''} • Inline PDF View`;
+              await renderPdfPagesInline(pdf, window._currentPdfScale);
+            } catch (err) {
+              const blob=new Blob([rec.data],{type:'application/pdf'});
+              currentViewerUrl=URL.createObjectURL(blob);
+              dl.href=currentViewerUrl; dl.download=rec.name; dl.classList.remove('hidden');
+              meta.textContent='PDF Viewer unavailable offline';
+              b.innerHTML=`<div class="bg-white rounded-2xl p-6 text-center space-y-2"><p class="text-sm font-bold text-slate-800">Connect to internet once to render PDF inline</p><p class="text-xs text-slate-500">For instant offline viewing on your tablet, upload lesson plans as Text or Image.</p></div>`;
+            }
+          } else {
+            meta.textContent='Preview unavailable for this format';
+            fm.classList.add('hidden'); fp.classList.add('hidden');
+            const blob=new Blob([rec.data],{type:rec.type||'application/octet-stream'});
+            currentViewerUrl=URL.createObjectURL(blob);
+            dl.href=currentViewerUrl; dl.download=rec.name; dl.classList.remove('hidden');
+            b.innerHTML=`<div class="bg-white rounded-2xl p-6 text-center space-y-2"><p class="text-sm font-bold text-slate-800">This file format (${esc(rec.type||'file')}) cannot be rendered directly inside the browser.</p><p class="text-xs text-slate-500">Tip: Upload as PDF, Image (JPG/PNG), or Text for instant inline reading without downloading.</p></div>`;
+            openModal('viewerModal');
+          }
         }
         else if (action==='delete-plan') { askConfirm('Delete Plan','Remove attached lesson plan?',async()=>{ try{await idbDel(id);}catch{} const l=state.lessons.find(x=>x.id===id); if(l)l.planMeta=null; saveState(); renderAll(); }); }
         else if (action==='add-student') document.getElementById('btnAddStudentModal').click();
@@ -2118,6 +2372,7 @@
         else if (action==='delete-student') askConfirm('Remove Student','Remove this student?',()=>{ state.students=state.students.filter(x=>x.id!==id); saveState(); renderAll(); });
         else if (action==='att-mark') { const dt=document.getElementById('attDateInput').value||todayStr(); state.attendance[dt]||={}; state.attendance[dt][id]={...(state.attendance[dt][id]||{}),status:el.dataset.status}; saveState(); renderAll(); }
         else if (action==='att-hw') { const dt=document.getElementById('attDateInput').value||todayStr(); state.attendance[dt]||={}; const cur=state.attendance[dt][id]||{}; state.attendance[dt][id]={...cur,hw:!cur.hw}; saveState(); renderAttendance(); }
+        else if (action==='att-contact') { const dt=document.getElementById('attDateInput').value||todayStr(); state.attendance[dt]||={}; const cur=state.attendance[dt][id]||{}; const next=(cur.contactStatus===el.dataset.cstatus)?'':el.dataset.cstatus; state.attendance[dt][id]={...cur,contactStatus:next}; saveState(); renderAttendance(); }
         else if (action==='collect-fee') { const s=state.students.find(x=>x.id===id); if(!s)return; currentFeeStudentId=id; const rec=getFeeRecord(id); document.getElementById('feeModalSub').textContent=`${s.name} • Monthly Fee: ৳${s.fee} (${formatMonth(state.selectedMonth)})`; document.getElementById('feePaidInput').value=rec.paid||s.fee; document.getElementById('feeMethodSelect').value=rec.method||'Cash'; openModal('feeModal'); }
         else if (action==='read-note') { const n=state.topicNotes.find(x=>x.id===id); if(!n)return; document.getElementById('viewerTitle').textContent=n.title; document.getElementById('viewerMeta').textContent=`${n.category} • ${classLabel(getClassById(n.classId))}`; document.getElementById('btnDownloadPlan').classList.add('hidden'); document.getElementById('btnFontMinus').classList.remove('hidden'); document.getElementById('btnFontPlus').classList.remove('hidden'); document.getElementById('viewerBody').innerHTML=`<div id="viewerTextContent" class="bg-white rounded-2xl p-6 whitespace-pre-wrap leading-relaxed" style="font-size:15px">${esc(n.content)}</div>`; openModal('viewerModal'); }
         else if (action==='edit-note') { const n=state.topicNotes.find(x=>x.id===id); if(!n)return; currentEditNoteId=id; syncAllDropdowns(); document.getElementById('noteModalTitle').textContent='Edit Topic Note'; document.getElementById('tnTitle').value=n.title; document.getElementById('tnClass').value=n.classId; document.getElementById('tnCategory').value=n.category; document.getElementById('tnContent').value=n.content; openModal('topicNoteModal'); }

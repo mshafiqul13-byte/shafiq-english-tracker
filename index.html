@@ -92,6 +92,10 @@
         margin: 0 !important;
         padding: 0 !important;
       }
+      #msPreviewBox { border: none !important; padding: 0 !important; box-shadow: none !important; margin: 0 auto !important; }
+      #msPreviewBox .ms-sheet-table th, #msPreviewBox .ms-sheet-table td { padding: 8px 10px !important; font-size: 12px !important; line-height: 1.4 !important; border: none !important; border-bottom: 1px solid #e2e8f0 !important; }
+      #msPreviewBox .ms-sheet-table thead th { border-bottom: none !important; }
+      .cert-print-frame, .ms-print-frame { break-inside: avoid !important; page-break-inside: avoid !important; max-width: 100% !important; }
       .soft-card, #attMonthlyContainer, #attDailyContainer, #resSheetContainer {
         box-shadow: none !important;
         border: 1px solid #cbd5e1 !important;
@@ -680,10 +684,10 @@
             <div><label class="block text-[11px] font-semibold text-slate-500 mb-1">Exam / Assessment</label><input id="msExamTitle" type="text" value="Annual Assessment 2027" class="w-full rounded-xl border border-slate-200 bg-white px-2.5 py-1.5" /></div>
             <div><label class="block text-[11px] font-semibold text-slate-500 mb-1">Merit / Position</label><input id="msMerit" type="text" placeholder="1st" class="w-full rounded-xl border border-slate-200 bg-white px-2.5 py-1.5" /></div>
             <div><label class="block text-[11px] font-semibold text-slate-500 mb-1">Issue Date</label><input id="msIssueDate" type="date" class="w-full rounded-xl border border-slate-200 bg-white px-2.5 py-1.5" /></div>
-            <div><label class="block text-[11px] font-semibold text-slate-500 mb-1">Signatory Title</label><input id="msSignatory" type="text" value="Assistant Teacher (English)" class="w-full rounded-xl border border-slate-200 bg-white px-2.5 py-1.5" /></div>
+            <div><label class="block text-[11px] font-semibold text-slate-500 mb-1">Signatory Title</label><input id="msSignatory" type="text" value="Teacher" class="w-full rounded-xl border border-slate-200 bg-white px-2.5 py-1.5" /></div>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
-            <div class="sm:col-span-2"><label class="block text-[11px] font-semibold text-slate-500 mb-1">Certificate Remark / Appreciation Line</label><input id="msRemark" type="text" value="For outstanding academic performance, regular attendance, and exemplary conduct." class="w-full rounded-xl border border-slate-200 bg-white px-2.5 py-1.5" /></div>
+            <div class="sm:col-span-2"><label class="block text-[11px] font-semibold text-slate-500 mb-1">Certificate Remark / Appreciation Line</label><input id="msRemark" type="text" value="Your dedication, discipline, and curiosity light the path to excellence. Keep believing in yourself, keep learning, and keep shining!" class="w-full rounded-xl border border-slate-200 bg-white px-2.5 py-1.5" /></div>
             <div class="flex gap-2">
               <div class="flex-1"><label class="block text-[11px] font-semibold text-slate-500 mb-1">Exam Wt %</label><input id="msExamWt" type="number" value="80" min="0" max="100" class="w-full rounded-xl border border-slate-200 bg-white px-2.5 py-1.5" /></div>
               <div class="flex-1"><label class="block text-[11px] font-semibold text-slate-500 mb-1">Att. Wt %</label><input id="msAttWt" type="number" value="20" min="0" max="100" class="w-full rounded-xl border border-slate-200 bg-white px-2.5 py-1.5" /></div>
@@ -832,8 +836,9 @@
     <div class="bg-white rounded-2xl max-w-xl w-full max-h-[92vh] shadow-2xl overflow-hidden flex flex-col">
       <div class="bg-emerald-900 text-white px-5 py-3.5 flex items-center justify-between"><h3 id="editModalTitle" class="text-base font-bold">Add Lesson</h3><button data-close="editLessonModal" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 cursor-pointer">✕</button></div>
       <div class="p-5 space-y-3 overflow-y-auto flex-1">
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div><label class="block text-xs font-semibold text-slate-700 mb-1">Class</label><select id="editClassSelect" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm"></select></div>
+          <div><label class="block text-xs font-semibold text-slate-700 mb-1">Sub-folder / Batch</label><select id="editSubFolderSelect" class="w-full rounded-xl border border-teal-200 bg-teal-50/50 px-3 py-2 text-sm text-slate-800"></select></div>
           <div>
             <div class="flex justify-between mb-1"><label class="text-xs font-semibold text-slate-700">Subject / Paper</label><button id="btnQuickAddSubjectModal" type="button" class="text-[11px] font-bold text-emerald-800 hover:underline cursor-pointer">+ Custom</button></div>
             <select id="editPaperSelect" class="w-full rounded-xl border border-amber-200 bg-amber-50/70 px-3 py-2 text-sm font-semibold text-amber-950"></select>
@@ -1119,23 +1124,70 @@
 
   <!-- 10. Student & Parent Portal Share Modal -->
   <div id="portalModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-3">
-    <div class="bg-white rounded-2xl max-w-lg w-full max-h-[90vh] shadow-2xl overflow-hidden flex flex-col">
-      <div class="bg-emerald-900 text-white px-5 py-3.5 flex justify-between items-center"><h3 class="text-base font-bold">Student & Parent Portal</h3><button data-close="portalModal" class="w-8 h-8 rounded-lg bg-white/10 cursor-pointer">✕</button></div>
-      <div class="p-5 space-y-3 overflow-y-auto flex-1 text-sm">
-        <p class="text-xs text-slate-600">Share a clean read-only summary (Attendance %, Results, Topic Notes & Homework/Notice) — phone numbers stay private.</p>
-        <div class="grid grid-cols-2 gap-3">
-          <div><label class="block text-xs font-semibold text-slate-700 mb-1">Which Class?</label><select id="portalClassSelect" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs"></select></div>
-          <div><label class="block text-xs font-semibold text-slate-700 mb-1">Month</label><input id="portalMonthLabel" type="text" readonly class="w-full rounded-xl border border-slate-200 bg-slate-100 px-3 py-2 text-xs font-semibold" /></div>
-        </div>
-        <div><label class="block text-xs font-semibold text-slate-700 mb-1">Notice / Homework Message</label><input id="portalNoticeInput" type="text" placeholder="e.g., Next Sunday: Unit 2 Vocabulary Test" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs" /></div>
-        <textarea id="portalPreviewText" rows="7" readonly class="w-full rounded-xl border border-emerald-200 bg-emerald-50/50 p-3 text-xs font-mono leading-relaxed"></textarea>
+    <div class="bg-white rounded-2xl max-w-lg w-full max-h-[92vh] shadow-2xl overflow-hidden flex flex-col">
+      <div class="px-5 pt-4 pb-3 flex justify-between items-center border-b border-slate-100">
+        <h3 class="text-lg font-extrabold text-emerald-950">Student & Parent Portal</h3>
+        <button data-close="portalModal" type="button" class="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-400 hover:text-slate-700 font-bold text-lg cursor-pointer">×</button>
       </div>
-      <div class="bg-slate-50 px-5 py-3 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100">
-        <button id="btnPreviewStudentView" type="button" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-semibold cursor-pointer inline-flex items-center gap-1.5 shadow-sm">👁 Preview Student View</button>
-        <div class="flex flex-wrap gap-2">
-          <button id="btnCopyPortalText" type="button" class="px-4 py-2 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-semibold cursor-pointer">Copy Summary</button>
-          <a id="btnWhatsAppPortal" target="_blank" rel="noopener" class="px-4 py-2 rounded-xl bg-green-600 hover:bg-green-700 text-white text-xs font-semibold cursor-pointer">Share on WhatsApp</a>
+      <div class="px-5 py-4 space-y-3 overflow-y-auto flex-1 text-sm">
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Class</label>
+            <select id="portalClassSelect" class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium focus:outline-none focus:border-emerald-700"></select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Sub-folder / Batch</label>
+            <select id="portalSubFolderSelect" class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium focus:outline-none focus:border-emerald-700"></select>
+          </div>
         </div>
+        <div>
+          <label class="block text-[11px] font-semibold text-slate-600 mb-1">Recipient (Student / Group)</label>
+          <select id="portalRecipientSelect" class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs sm:text-sm font-medium focus:outline-none focus:border-emerald-700">
+            <option value="all">All Students / Group Message</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold text-slate-600 mb-1">Greeting / Salam (Arabic — Optional)</label>
+          <select id="portalGreetingSelect" class="w-full rounded-xl border-2 border-emerald-900 bg-white px-3 py-2 text-xs sm:text-sm font-medium text-right focus:outline-none" dir="auto">
+            <option value="">None (No Greeting)</option>
+            <option value="السلام عليكم ورحمة الله وبركاته">السلام عليكم ورحمة الله وبركاته</option>
+            <option value="السلام عليكم">السلام عليكم</option>
+            <option value="بسم الله الرحمن الرحيم">بسم الله الرحمن الرحيم</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold text-slate-600 mb-1">Notice / Homework Message (Optional)</label>
+          <input id="portalNoticeInput" type="text" placeholder="e.g., Next exam on Friday. Revise Tag Questions!" class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs sm:text-sm focus:outline-none focus:border-emerald-700" />
+        </div>
+        <div class="space-y-1.5">
+          <label class="block text-[11px] font-semibold text-slate-600">Attach PDF File (Optional)</label>
+          <div class="flex flex-wrap items-center gap-2">
+            <label class="inline-flex items-center px-3.5 py-1.5 rounded-lg border border-dashed border-emerald-700 text-emerald-900 bg-emerald-50/40 hover:bg-emerald-50 text-xs font-bold cursor-pointer">
+              Choose PDF
+              <input id="portalFileInput" type="file" class="hidden" />
+            </label>
+            <label class="inline-flex items-center px-3.5 py-1.5 rounded-lg border border-dashed border-amber-500 text-amber-900 bg-amber-50/50 hover:bg-amber-50 text-xs font-bold cursor-pointer">
+              Choose Image
+              <input id="portalImageInput" type="file" accept="image/*" class="hidden" />
+            </label>
+          </div>
+          <p class="text-[11px] text-slate-500 leading-snug">Use <b>Share PDF + Message</b> below to send the PDF directly to WhatsApp on phone/tablet. Standard SMS / WhatsApp links carry text only.</p>
+          <div id="portalFilesList" class="space-y-1.5 text-xs text-slate-500 pt-0.5"></div>
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold text-slate-600 mb-1">Direct Message (Editable)</label>
+          <textarea id="portalPreviewText" rows="5" placeholder="Write your message for students and parents here..." class="w-full rounded-xl border border-slate-200 bg-white p-3 text-xs sm:text-sm leading-relaxed focus:outline-none focus:border-emerald-700"></textarea>
+        </div>
+        <input id="portalMonthLabel" type="hidden" />
+      </div>
+      <div class="px-5 py-3 bg-white border-t border-slate-100 flex flex-wrap items-center justify-center sm:justify-between gap-2">
+        <div class="flex flex-wrap items-center justify-center gap-2">
+          <button id="btnCopyPortalText" type="button" class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-xs font-bold cursor-pointer">Copy Message</button>
+          <a id="btnSmsPortal" href="sms:" class="px-4 py-2 rounded-xl bg-[#0b4d3c] hover:bg-[#083a2d] text-white text-xs font-bold cursor-pointer inline-flex items-center">Send SMS</a>
+          <a id="btnWhatsAppPortal" target="_blank" rel="noopener" href="https://wa.me/" class="px-4 py-2 rounded-xl bg-[#16a34a] hover:bg-[#15803d] text-white text-xs font-bold cursor-pointer inline-flex items-center">Send WhatsApp</a>
+          <button id="btnSharePdfPortal" type="button" class="hidden px-3.5 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold cursor-pointer">Share PDF + Message</button>
+        </div>
+        <button id="btnPreviewStudentView" type="button" class="px-3 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-500 text-amber-950 text-[11px] font-bold cursor-pointer">👁 Preview Student View</button>
       </div>
     </div>
   </div>
@@ -1492,6 +1544,15 @@
       if (pct >= 40) return 'C';
       if (pct >= 33) return 'D';
       return 'F';
+    }
+    function calcGpa(pct) {
+      if (pct >= 80) return '5.00';
+      if (pct >= 70) return '4.00';
+      if (pct >= 60) return '3.50';
+      if (pct >= 50) return '3.00';
+      if (pct >= 40) return '2.00';
+      if (pct >= 33) return '1.00';
+      return '0.00';
     }
 
     function downloadCsv(filename, rows) {
@@ -1976,9 +2037,9 @@
     }
 
     function renderPlansLibrary() {
-      const items = state.lessons.filter(l => l.planMeta && (plansFilterClass==='all'||l.classId===plansFilterClass) && (plansFilterPaper==='all'||l.paper===plansFilterPaper) && (!plansSearch.trim() || [l.planMeta.name, l.title, l.unit, l.paper].join(' ').toLowerCase().includes(plansSearch.trim().toLowerCase())));
+      const items = state.lessons.filter(l => l.planMeta && (plansFilterClass==='all'||l.classId===plansFilterClass) && (plansFilterPaper==='all'||l.paper===plansFilterPaper) && (!plansSearch.trim() || [l.planMeta.name, l.title, l.unit, l.paper, l.subFolder||''].join(' ').toLowerCase().includes(plansSearch.trim().toLowerCase())));
       document.getElementById('plansLibraryGrid').innerHTML = items.length ? items.map(l => `<div class="soft-card rounded-2xl p-4 flex flex-col justify-between gap-3">
-        <div><div class="flex flex-wrap gap-1.5 mb-2"><span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-900 text-[11px] font-bold">${esc(classLabel(getClassById(l.classId)))}</span>${paperBadge(l.paper)}</div><h4 class="text-sm font-bold truncate">${esc(l.planMeta.name)}</h4><p class="text-xs text-slate-600 mt-0.5">${formatDate(l.date)} • ${esc(l.unit)} ${esc(l.lessonNo)}</p></div>
+        <div><div class="flex flex-wrap gap-1.5 mb-2"><span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-900 text-[11px] font-bold">${esc(classLabel(getClassById(l.classId)))}</span>${l.subFolder ? `<span class="px-2 py-0.5 rounded-full bg-teal-50 border border-teal-200 text-teal-800 text-[11px] font-bold">${esc(l.subFolder)}</span>` : ''}${paperBadge(l.paper)}</div><h4 class="text-sm font-bold truncate">${esc(l.planMeta.name)}</h4><p class="text-xs text-slate-600 mt-0.5">${formatDate(l.date)} • ${esc(l.unit)} ${esc(l.lessonNo)}</p></div>
         <div class="flex gap-2 pt-2 border-t border-slate-100"><button data-action="view-plan" data-id="${l.id}" class="flex-1 py-2 rounded-xl bg-emerald-800 text-white text-xs font-semibold cursor-pointer">Present / View</button><button data-action="delete-plan" data-id="${l.id}" class="px-3 py-2 rounded-xl bg-rose-50 text-rose-600 text-xs font-bold cursor-pointer">✕</button></div>
       </div>`).join('') : `<div class="md:col-span-3 soft-card rounded-2xl p-10 text-center text-sm text-slate-500">No lesson plans uploaded yet. Attach plans from Monthly Tracker.</div>`;
     }
@@ -2538,58 +2599,187 @@ let selectedAttBatches = []; // empty array = All Sub-folders
         remBtn.classList.add('hidden');
       }
     }
+    const PDFJS_VERSION = '3.11.174';
+    const PDFJS_CDNS = [
+      {
+        lib: `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${PDFJS_VERSION}/pdf.min.js`,
+        worker: `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${PDFJS_VERSION}/pdf.worker.min.js`
+      },
+      {
+        lib: `https://cdn.jsdelivr.net/npm/pdfjs-dist@${PDFJS_VERSION}/build/pdf.min.js`,
+        worker: `https://cdn.jsdelivr.net/npm/pdfjs-dist@${PDFJS_VERSION}/build/pdf.worker.min.js`
+      },
+      {
+        lib: `https://unpkg.com/pdfjs-dist@${PDFJS_VERSION}/build/pdf.min.js`,
+        worker: `https://unpkg.com/pdfjs-dist@${PDFJS_VERSION}/build/pdf.worker.min.js`
+      }
+    ];
+    let _pdfjsWorkerBlobUrl = null;
+    async function extractFileBytes(raw) {
+      if (!raw) return new Uint8Array(0);
+      if (raw instanceof Blob) return new Uint8Array(await raw.arrayBuffer());
+      if (raw instanceof ArrayBuffer) return new Uint8Array(raw.slice(0));
+      if (ArrayBuffer.isView(raw)) {
+        return new Uint8Array(raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.byteLength));
+      }
+      if (Array.isArray(raw)) return new Uint8Array(raw);
+      return new Uint8Array(0);
+    }
+    function hasPdfMagicBytes(bytes) {
+      if (!bytes || bytes.length < 5) return false;
+      const limit = Math.min(bytes.length - 4, 1024);
+      for (let i = 0; i <= limit; i++) {
+        if (bytes[i] === 0x25 && bytes[i + 1] === 0x50 && bytes[i + 2] === 0x44 && bytes[i + 3] === 0x46 && bytes[i + 4] === 0x2D) {
+          return true; // %PDF-
+        }
+      }
+      return false;
+    }
+    function loadExternalScript(url, timeoutMs = 10000) {
+      return new Promise((resolve, reject) => {
+        const sc = document.createElement('script');
+        let done = false;
+        const timer = setTimeout(() => {
+          if (!done) { done = true; sc.remove(); reject(new Error('Script load timeout')); }
+        }, timeoutMs);
+        sc.src = url;
+        sc.async = true;
+        sc.crossOrigin = 'anonymous';
+        sc.onload = () => { if (!done) { done = true; clearTimeout(timer); resolve(); } };
+        sc.onerror = () => { if (!done) { done = true; clearTimeout(timer); sc.remove(); reject(new Error('Failed to load ' + url)); } };
+        document.head.appendChild(sc);
+      });
+    }
+    async function ensurePdfJsLoaded() {
+      if (window.pdfjsLib && typeof window.pdfjsLib.getDocument === 'function') {
+        return { lib: window.pdfjsLib, workerUrl: window._loadedPdfWorkerUrl || PDFJS_CDNS[0].worker };
+      }
+      let lastErr = null;
+      for (const cdn of PDFJS_CDNS) {
+        try {
+          await loadExternalScript(cdn.lib);
+          if (window.pdfjsLib && typeof window.pdfjsLib.getDocument === 'function') {
+            window._loadedPdfWorkerUrl = cdn.worker;
+            return { lib: window.pdfjsLib, workerUrl: cdn.worker };
+          }
+        } catch (err) {
+          lastErr = err;
+        }
+      }
+      throw lastErr || new Error('PDF.js could not be loaded');
+    }
+    async function openPdfDocumentRobust(pdfjsLib, workerUrl, bytes) {
+      // Attempt 1: direct CDN workerSrc
+      try {
+        pdfjsLib.GlobalWorkerOptions.workerSrc = workerUrl;
+        return await pdfjsLib.getDocument({ data: bytes.slice(), isEvalSupported: false }).promise;
+      } catch (err1) {
+        // Attempt 2: same-origin Blob worker (bypasses Android WebAPK cross-origin worker restrictions)
+        try {
+          if (_pdfjsWorkerBlobUrl) { URL.revokeObjectURL(_pdfjsWorkerBlobUrl); _pdfjsWorkerBlobUrl = null; }
+          const workerCode = `importScripts("${workerUrl}");`;
+          _pdfjsWorkerBlobUrl = URL.createObjectURL(new Blob([workerCode], { type: 'text/javascript' }));
+          pdfjsLib.GlobalWorkerOptions.workerSrc = _pdfjsWorkerBlobUrl;
+          return await pdfjsLib.getDocument({ data: bytes.slice(), isEvalSupported: false }).promise;
+        } catch (err2) {
+          // Attempt 3: fake-worker / main-thread mode (no dedicated Web Worker)
+          pdfjsLib.GlobalWorkerOptions.workerSrc = '';
+          return await pdfjsLib.getDocument({ data: bytes.slice(), disableWorker: true, isEvalSupported: false }).promise;
+        }
+      }
+    }
     async function openPlanRecordInViewer(rec) {
       if (!rec) return showToast('Plan file not found.');
-      document.getElementById('viewerTitle').textContent = rec.name;
-      const b=document.getElementById('viewerBody'), dl=document.getElementById('btnDownloadPlan'), fm=document.getElementById('btnFontMinus'), fp=document.getElementById('btnFontPlus'), meta=document.getElementById('viewerMeta');
-      if(currentViewerUrl) { URL.revokeObjectURL(currentViewerUrl); currentViewerUrl=null; }
-      window._currentPdfDoc = null; window._currentPdfScale = 1.4;
+      document.getElementById('viewerTitle').textContent = rec.name || 'Document';
+      const b = document.getElementById('viewerBody');
+      const dl = document.getElementById('btnDownloadPlan');
+      const fm = document.getElementById('btnFontMinus');
+      const fp = document.getElementById('btnFontPlus');
+      const meta = document.getElementById('viewerMeta');
+      if (currentViewerUrl) { URL.revokeObjectURL(currentViewerUrl); currentViewerUrl = null; }
+      window._currentPdfDoc = null;
+      window._currentPdfScale = 1.4;
       const fileType = (rec.type || '').toLowerCase();
       const fileName = (rec.name || '').toLowerCase();
-      const isPdf = fileType === 'application/pdf' || fileName.endsWith('.pdf');
-      const isImg = fileType.startsWith('image/') || /\.(png|jpe?g|webp|gif|bmp)$/.test(fileName);
+      const bytes = rec.isText ? null : await extractFileBytes(rec.data);
+      const isPdf = !rec.isText && (fileType === 'application/pdf' || fileType.includes('pdf') || fileName.endsWith('.pdf') || hasPdfMagicBytes(bytes));
+      const isImg = !rec.isText && !isPdf && (fileType.startsWith('image/') || /\.(png|jpe?g|webp|gif|bmp)$/.test(fileName));
+
       if (rec.isText) {
-        meta.textContent='Inline Text View';
+        meta.textContent = 'Inline Text View';
         fm.classList.remove('hidden'); fp.classList.remove('hidden'); dl.classList.add('hidden');
-        viewerFontSize=15;
-        b.innerHTML=`<div id="viewerTextContent" class="bg-white rounded-2xl p-6 whitespace-pre-wrap leading-relaxed shadow-sm" style="font-size:15px">${esc(rec.text)}</div>`;
+        viewerFontSize = 15;
+        b.innerHTML = `<div id="viewerTextContent" class="bg-white rounded-2xl p-6 whitespace-pre-wrap leading-relaxed shadow-sm" style="font-size:15px">${esc(rec.text)}</div>`;
         openModal('viewerModal');
       } else if (isImg) {
-        meta.textContent='Inline Image View';
+        meta.textContent = 'Inline Image View';
         fm.classList.remove('hidden'); fp.classList.remove('hidden'); dl.classList.add('hidden');
-        const blob=new Blob([rec.data],{type:rec.type||'image/png'});
-        currentViewerUrl=URL.createObjectURL(blob);
-        b.innerHTML=`<div class="flex justify-center"><img id="viewerImgEl" src="${currentViewerUrl}" style="width:100%;max-width:100%;height:auto;" class="rounded-xl shadow-sm bg-white" /></div>`;
+        const blob = new Blob([bytes], { type: rec.type || 'image/png' });
+        currentViewerUrl = URL.createObjectURL(blob);
+        dl.href = currentViewerUrl; dl.download = rec.name || 'image.png'; dl.classList.remove('hidden');
+        b.innerHTML = `<div class="flex justify-center"><img id="viewerImgEl" src="${currentViewerUrl}" style="width:100%;max-width:100%;height:auto;" class="rounded-xl shadow-sm bg-white" /></div>`;
         openModal('viewerModal');
       } else if (isPdf) {
-        meta.textContent='Loading PDF pages inside app...';
-        fm.classList.remove('hidden'); fp.classList.remove('hidden'); dl.classList.add('hidden');
-        b.innerHTML=`<div id="pdfPagesWrap" class="flex flex-col items-center gap-4 py-2"><div class="text-xs font-semibold text-slate-500">Rendering PDF inside viewer (no download needed)...</div></div>`;
+        const pdfName = (rec.name && fileName.endsWith('.pdf')) ? rec.name : ((rec.name || 'lesson_plan') + '.pdf');
+        const pdfBlob = new Blob([bytes], { type: 'application/pdf' });
+        currentViewerUrl = URL.createObjectURL(pdfBlob);
+        dl.href = currentViewerUrl; dl.download = pdfName; dl.classList.remove('hidden');
+        meta.textContent = 'Loading PDF pages inside app...';
+        fm.classList.remove('hidden'); fp.classList.remove('hidden');
+        b.innerHTML = `<div id="pdfPagesWrap" class="flex flex-col items-center gap-4 py-2"><div class="text-xs font-semibold text-slate-500">Rendering PDF inside viewer...</div></div>`;
         openModal('viewerModal');
         try {
-          if (!window.pdfjsLib) throw new Error('PDF.js not loaded');
-          pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-          const copyBuf = rec.data instanceof ArrayBuffer ? rec.data.slice(0) : new Uint8Array(rec.data).buffer;
-          const pdf = await pdfjsLib.getDocument({ data: copyBuf }).promise;
+          if (!bytes || bytes.length === 0) throw new Error('Stored PDF file is empty (0 bytes).');
+          const { lib, workerUrl } = await ensurePdfJsLoaded();
+          const pdf = await openPdfDocumentRobust(lib, workerUrl, bytes);
           window._currentPdfDoc = pdf;
-          meta.textContent = `${pdf.numPages} page${pdf.numPages>1?'s':''} • Inline PDF View`;
+          meta.textContent = `${pdf.numPages} page${pdf.numPages > 1 ? 's' : ''} • Inline PDF View`;
           await renderPdfPagesInline(pdf, window._currentPdfScale);
         } catch (err) {
-          const blob=new Blob([rec.data],{type:'application/pdf'});
-          currentViewerUrl=URL.createObjectURL(blob);
-          dl.href=currentViewerUrl; dl.download=rec.name; dl.classList.remove('hidden');
-          meta.textContent='PDF Viewer unavailable offline';
-          b.innerHTML=`<div class="bg-white rounded-2xl p-6 text-center space-y-2"><p class="text-sm font-bold text-slate-800">Connect to internet once to render PDF inline</p><p class="text-xs text-slate-500">For instant offline viewing on your tablet, upload lesson plans as Text or Image.</p></div>`;
+          const reason = (err && err.message) ? err.message : 'PDF renderer unavailable';
+          meta.textContent = 'Inline PDF fallback • Ready to open/download';
+          b.innerHTML = `
+            <div class="bg-white rounded-2xl p-4 sm:p-5 space-y-3 shadow-sm">
+              <div class="text-center space-y-1">
+                <p class="text-sm font-bold text-slate-800">Could not render PDF pages with PDF.js</p>
+                <p class="text-xs text-slate-500">${esc(reason)}</p>
+                <p class="text-[11px] text-slate-400">Connect to internet once so the PDF engine caches for offline inline reading, or open/download below.</p>
+              </div>
+              <div class="flex flex-wrap justify-center gap-2">
+                <a href="${currentViewerUrl}" target="_blank" rel="noopener" class="px-4 py-2 rounded-xl bg-emerald-800 text-white text-xs font-bold">Open PDF</a>
+                <a href="${currentViewerUrl}" download="${esc(pdfName)}" class="px-4 py-2 rounded-xl bg-amber-400 text-amber-950 text-xs font-bold">Download PDF</a>
+              </div>
+              <object data="${currentViewerUrl}" type="application/pdf" class="w-full h-[60vh] rounded-xl border border-slate-200 bg-slate-100">
+                <embed src="${currentViewerUrl}" type="application/pdf" class="w-full h-[60vh] rounded-xl" />
+              </object>
+            </div>`;
         }
       } else {
-        meta.textContent='Preview unavailable for this format';
+        meta.textContent = 'Preview unavailable for this format';
         fm.classList.add('hidden'); fp.classList.add('hidden');
-        const blob=new Blob([rec.data],{type:rec.type||'application/octet-stream'});
-        currentViewerUrl=URL.createObjectURL(blob);
-        dl.href=currentViewerUrl; dl.download=rec.name; dl.classList.remove('hidden');
-        b.innerHTML=`<div class="bg-white rounded-2xl p-6 text-center space-y-2"><p class="text-sm font-bold text-slate-800">This file format (${esc(rec.type||'file')}) cannot be rendered directly inside the browser.</p><p class="text-xs text-slate-500">Upload as PDF, Image (JPG/PNG), or Text for instant inline reading.</p></div>`;
+        const blob = new Blob([bytes], { type: rec.type || 'application/octet-stream' });
+        currentViewerUrl = URL.createObjectURL(blob);
+        dl.href = currentViewerUrl; dl.download = rec.name || 'file'; dl.classList.remove('hidden');
+        b.innerHTML = `<div class="bg-white rounded-2xl p-6 text-center space-y-2"><p class="text-sm font-bold text-slate-800">This file format (${esc(rec.type || 'file')}) cannot be rendered directly inside the browser.</p><p class="text-xs text-slate-500">Upload as PDF, Image (JPG/PNG), or Text for instant inline reading.</p></div>`;
         openModal('viewerModal');
       }
+    }
+    function populateEditSubFolderSelect(classId, selectedVal='') {
+      const sel = document.getElementById('editSubFolderSelect');
+      if (!sel) return;
+      const list = typeof getClassSubFolders === 'function' ? getClassSubFolders(classId) : [];
+      const opts = ['<option value="">All / General</option>'];
+      const seen = new Set(['']);
+      list.forEach(sf => {
+        if (!sf || seen.has(sf)) return;
+        seen.add(sf);
+        opts.push(`<option value="${esc(sf)}">${esc(sf)}</option>`);
+      });
+      if (selectedVal && !seen.has(selectedVal)) {
+        opts.push(`<option value="${esc(selectedVal)}">${esc(selectedVal)}</option>`);
+      }
+      sel.innerHTML = opts.join('');
+      sel.value = selectedVal || '';
     }
     function openLessonModal(id=null, presetDate=null) {
       syncAllDropdowns();
@@ -2602,6 +2792,7 @@ let selectedAttBatches = []; // empty array = All Sub-folders
         currentEditLessonId = id; currentEditStatus = l.status;
         document.getElementById('editModalTitle').textContent = 'Edit Lesson';
         document.getElementById('editClassSelect').value = l.classId;
+        populateEditSubFolderSelect(l.classId, l.subFolder || '');
         document.getElementById('editPaperSelect').value = l.paper;
         document.getElementById('editDateInput').value = l.date;
         document.getElementById('editDaySelect').value = String(l.dayIndex);
@@ -2617,6 +2808,7 @@ let selectedAttBatches = []; // empty array = All Sub-folders
         document.getElementById('editModalTitle').textContent = 'Add New Lesson';
         const fc = state.classes[0];
         document.getElementById('editClassSelect').value = fc.id;
+        populateEditSubFolderSelect(fc.id, '');
         document.getElementById('editPaperSelect').value = fc.defaultPaper;
         document.getElementById('editDateInput').value = presetDate || todayStr();
         document.getElementById('editUnit').value = ''; document.getElementById('editLessonNo').value = '';
@@ -2926,39 +3118,253 @@ let selectedAttBatches = []; // empty array = All Sub-folders
       const totalGot = msSubjects.reduce((a,b)=>a+(Number(b.got)||0), 0);
       const examPct = totalFull ? Math.round((totalGot/totalFull)*100) : 0;
       const finalPct = Math.round(((examPct*exWt)+(attPct*attWt))/(exWt+attWt||100));
-      const logoSrc = state.customLogo || DEFAULT_LOGO_SRC;
+      const logoSrc = (state.profile && state.profile.customLogo) || state.customLogo || DEFAULT_LOGO_SRC;
       const pv = document.getElementById('msPreviewBox');
       if (!pv) return;
 
+      const appTitle = (state.profile && state.profile.appTitle) ? state.profile.appTitle : "Shafiq's English Tracker";
+      const teacherFullName = (state.profile && state.profile.teacherName) ? state.profile.teacherName : 'Md. Shafiqul Islam';
+      const teacherSubLine = `${teacherFullName} • ${(state.profile && state.profile.designation) ? state.profile.designation : 'Asst. Teacher (English)'}${(state.profile && state.profile.schoolName) ? ', ' + state.profile.schoolName : ''}`;
+      const sigTitle = (document.getElementById('msSignatory')?.value || 'Teacher').trim() || 'Teacher';
+      const defaultQuote = 'Your dedication, discipline, and curiosity light the path to excellence. Keep believing in yourself, keep learning, and keep shining!';
+      const quoteText = remark || defaultQuote;
+      const finalGrade = calcGrade(finalPct);
+      const finalGpa = calcGpa(finalPct);
+      const isPassed = finalPct >= 33;
+      const statusText = isPassed ? 'PASSED' : 'FAILED';
+      const statusColor = isPassed ? '#0b5d47' : '#be123c';
+      const rollClean = (roll && roll !== '—') ? roll : '-';
+
+      const awardSealSvg = `<svg viewBox="0 0 110 130" class="w-16 h-20 sm:w-[76px] sm:h-[92px] mx-auto drop-shadow-sm" aria-label="Official Award Seal">
+        <polygon points="34,74 22,124 41,111 50,126 55,80" fill="#0b4d3c" />
+        <polygon points="76,74 88,124 69,111 60,126 55,80" fill="#073b2d" />
+        <polygon points="55,4 61,14 73,10 75,22 87,23 84,35 95,41 88,51 95,61 84,67 87,79 75,80 73,92 61,88 55,98 49,88 37,92 35,80 23,79 26,67 15,61 22,51 15,41 26,35 23,23 35,22 37,10 49,14" fill="#d4a238" stroke="#b68420" stroke-width="1.2" />
+        <circle cx="55" cy="51" r="29" fill="#e6be5a" stroke="#9c721b" stroke-width="1.5" />
+        <circle cx="55" cy="51" r="25" fill="#d8a83e" stroke="#fdf5d7" stroke-width="1" />
+        <text x="55" y="42" text-anchor="middle" font-size="8.2" font-weight="800" fill="#3a2906" font-family="Inter, sans-serif" letter-spacing="0.4">OFFICIAL</text>
+        <text x="55" y="54" text-anchor="middle" font-size="10" font-weight="900" fill="#231903" font-family="Inter, sans-serif" letter-spacing="0.6">AWARD</text>
+        <text x="55" y="65" text-anchor="middle" font-size="8.2" font-weight="800" fill="#3a2906" font-family="Inter, sans-serif" letter-spacing="0.5">SEAL</text>
+      </svg>`;
+
       if (msPreviewMode === 'certificate') {
-        pv.innerHTML = `<div class="border-4 border-double border-amber-500 rounded-xl p-6 sm:p-10 text-center space-y-4 bg-gradient-to-b from-amber-50/40 via-white to-emerald-50/30">
-          <img src="${logoSrc}" alt="Logo" class="w-16 h-16 rounded-full mx-auto border-2 border-amber-400 object-cover bg-[#0a4738]" />
-          <div class="text-xs font-bold uppercase tracking-[0.25em] text-emerald-800">${esc(state.profile.appTitle)}</div>
-          <h2 class="text-2xl sm:text-3xl font-extrabold text-emerald-950 font-serif">Certificate of Achievement</h2>
-          <p class="text-xs text-slate-500">This certificate is proudly presented to</p>
-          <div class="text-2xl sm:text-3xl font-extrabold text-amber-700 border-b-2 border-amber-300 inline-block px-6 pb-1">${esc(name)}</div>
-          <p class="text-xs sm:text-sm text-slate-700 max-w-xl mx-auto">Roll: <b>${esc(roll)}</b> • ${esc(clsLbl)} • Position/Merit: <b>${esc(merit)}</b></p>
-          <p class="text-xs sm:text-sm text-slate-600 italic max-w-lg mx-auto">${esc(remark)}</p>
-          <div class="text-xs font-bold text-emerald-900">Assessment: ${esc(exTitle)} • Combined Score: ${finalPct}% (${calcGrade(finalPct)})</div>
-          <div class="grid grid-cols-2 gap-10 pt-10 text-xs text-slate-600"><div class="border-t border-slate-400 pt-2">Issue Date: ${formatDate(issueDt)}</div><div class="border-t border-slate-400 pt-2 font-bold text-emerald-950">${esc(sig)}</div></div>
+        pv.innerHTML = `
+        <div class="cert-print-frame relative mx-auto max-w-[920px] overflow-hidden shadow-lg" style="background:#fcfaf0; padding:18px; border:1px solid #e5dcc3;">
+          <!-- Corner Ribbons -->
+          <div style="position:absolute;top:0;left:0;width:0;height:0;border-top:115px solid #0b4d3c;border-right:115px solid transparent;pointer-events:none;z-index:1;"></div>
+          <div style="position:absolute;top:0;left:0;width:0;height:0;border-top:95px solid #d4a238;border-right:95px solid transparent;opacity:0.9;pointer-events:none;z-index:0;"></div>
+          <div style="position:absolute;top:0;left:18px;width:165px;height:6px;background:#d4a238;transform:rotate(-45deg);transform-origin:left top;z-index:2;pointer-events:none;"></div>
+          <div style="position:absolute;top:0;right:0;width:0;height:0;border-top:88px solid #f0e6cb;border-left:88px solid transparent;pointer-events:none;z-index:1;"></div>
+          <div style="position:absolute;bottom:0;left:0;width:0;height:0;border-bottom:88px solid #f0e6cb;border-right:88px solid transparent;pointer-events:none;z-index:1;"></div>
+          <div style="position:absolute;bottom:0;right:0;width:0;height:0;border-bottom:115px solid #0b4d3c;border-left:115px solid transparent;pointer-events:none;z-index:1;"></div>
+          <div style="position:absolute;bottom:0;right:18px;width:165px;height:6px;background:#d4a238;transform:rotate(-45deg);transform-origin:right bottom;z-index:2;pointer-events:none;"></div>
+
+          <!-- Outer Emerald Frame -->
+          <div class="relative z-10" style="border:4px solid #0b4d3c; padding:5px; background:rgba(252,250,240,0.92);">
+            <!-- Inner Gold Frame -->
+            <div class="relative px-5 sm:px-10 py-6 sm:py-8 text-center overflow-hidden" style="border:2px solid #d4a238;">
+              <!-- Corner Gold Diamonds -->
+              <span style="position:absolute;top:14px;left:14px;width:9px;height:9px;background:#d4a238;transform:rotate(45deg);"></span>
+              <span style="position:absolute;top:14px;right:14px;width:9px;height:9px;background:#d4a238;transform:rotate(45deg);"></span>
+              <span style="position:absolute;bottom:14px;left:14px;width:9px;height:9px;background:#d4a238;transform:rotate(45deg);"></span>
+              <span style="position:absolute;bottom:14px;right:14px;width:9px;height:9px;background:#d4a238;transform:rotate(45deg);"></span>
+
+              <!-- Subtle Circular Watermark -->
+              <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:300px;height:300px;border-radius:9999px;border:24px solid rgba(212,162,56,0.08);pointer-events:none;"></div>
+              <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:220px;height:220px;border-radius:9999px;border:2px solid rgba(11,77,60,0.07);pointer-events:none;"></div>
+
+              <div class="relative z-10 space-y-2.5 sm:space-y-3">
+                <img src="${logoSrc}" alt="Logo" class="w-16 h-16 sm:w-[70px] sm:h-[70px] rounded-full mx-auto object-cover bg-[#0b4d3c]" style="border:2.5px solid #0b4d3c; box-shadow:0 0 0 2px #d4a238;" />
+                <div class="text-xl sm:text-2xl font-extrabold uppercase tracking-wider" style="color:#0b4d3c; font-family:Georgia, 'Times New Roman', serif;">${esc(appTitle)}</div>
+                <p class="text-[11px] sm:text-xs font-medium" style="color:#4a5e56;">${esc(teacherSubLine)}</p>
+
+                <!-- Gold Divider with Diamond -->
+                <div class="flex items-center justify-center gap-2 max-w-[440px] mx-auto py-1">
+                  <span style="flex:1;height:1px;background:#d4a238;"></span>
+                  <span style="width:9px;height:9px;background:#d4a238;transform:rotate(45deg);display:inline-block;"></span>
+                  <span style="flex:1;height:1px;background:#d4a238;"></span>
+                </div>
+
+                <h2 class="text-2xl sm:text-[32px] font-extrabold uppercase tracking-wider leading-tight" style="font-family:Georgia, 'Times New Roman', serif;">
+                  <span style="color:#9f7a24;">A TOKEN OF </span><span style="color:#0e2b3d;">APPRECIATION</span>
+                </h2>
+                <p class="text-sm sm:text-base italic" style="color:#4b5d67; font-family:Georgia, 'Times New Roman', serif;">Presented to</p>
+
+                <div class="text-3xl sm:text-[42px] font-extrabold tracking-tight leading-tight pt-0.5" style="color:#0e2b3d; font-family:Georgia, 'Times New Roman', serif;">${esc(name)}</div>
+                <!-- Underline with center diamond -->
+                <div class="flex items-center justify-center gap-2 max-w-[540px] mx-auto pb-1">
+                  <span style="flex:1;height:1.5px;background:#c59d39;"></span>
+                  <span style="width:4px;height:4px;border-radius:9999px;background:#0e2b3d;display:inline-block;"></span>
+                  <span style="width:7px;height:7px;background:#9f7a24;transform:rotate(45deg);display:inline-block;"></span>
+                  <span style="width:4px;height:4px;border-radius:9999px;background:#0e2b3d;display:inline-block;"></span>
+                  <span style="flex:1;height:1.5px;background:#c59d39;"></span>
+                </div>
+
+                <p class="text-xs sm:text-sm font-semibold" style="color:#1e293b;">
+                  Class / Batch: ${esc(clsLbl)} &nbsp;•&nbsp; Roll No.: ${esc(rollClean)}${merit && merit !== '—' ? ` &nbsp;•&nbsp; Merit: ${esc(merit)}` : ''}
+                </p>
+                <div class="text-xs sm:text-[15px]" style="color:#1e293b; font-family:Georgia, 'Times New Roman', serif;">
+                  In recognition of outstanding performance and consistent attendance in
+                  <div class="text-base sm:text-xl font-extrabold mt-0.5" style="color:#0b4d3c;">${esc(exTitle)}</div>
+                </div>
+
+                <!-- 3 Result Summary Boxes -->
+                <div class="flex flex-wrap items-stretch justify-center gap-3 pt-2 pb-1">
+                  <div class="rounded-lg bg-white px-5 py-2.5 min-w-[130px] sm:min-w-[150px]" style="border:1px solid #d1d5db;">
+                    <div class="text-[9px] font-bold uppercase tracking-wider text-slate-500">Exam Score</div>
+                    <div class="text-lg sm:text-xl font-extrabold text-slate-900 leading-tight mt-0.5">${examPct}%</div>
+                    <div class="text-[10px] font-semibold text-slate-500">${totalGot} / ${totalFull}</div>
+                  </div>
+                  <div class="rounded-lg bg-white px-5 py-2.5 min-w-[130px] sm:min-w-[150px]" style="border:1px solid #d1d5db;">
+                    <div class="text-[9px] font-bold uppercase tracking-wider text-slate-500">Attendance</div>
+                    <div class="text-lg sm:text-xl font-extrabold text-slate-900 leading-tight mt-0.5">${attPct}%</div>
+                    <div class="text-[10px] font-semibold text-slate-500">Recorded</div>
+                  </div>
+                  <div class="rounded-lg px-6 py-2.5 min-w-[190px] sm:min-w-[225px] text-white" style="background:#0c4b3a; border:2px solid #d4a238;">
+                    <div class="text-[9px] font-bold uppercase tracking-wider" style="color:#f5d67b;">Final Combined Result</div>
+                    <div class="text-lg sm:text-xl font-extrabold leading-tight mt-0.5">${finalPct}% &nbsp;•&nbsp; ${finalGrade}</div>
+                    <div class="text-[10px] font-semibold text-emerald-100">GPA ${finalGpa} &nbsp;•&nbsp; ${statusText}</div>
+                  </div>
+                </div>
+
+                <p class="text-xs sm:text-[13px] italic max-w-[660px] mx-auto pt-1" style="color:#475569; font-family:Georgia, 'Times New Roman', serif;">
+                  ${esc(quoteText)}
+                </p>
+
+                <!-- Footer: Date | Award Seal | Teacher Signature -->
+                <div class="grid grid-cols-3 items-end gap-3 pt-4 sm:pt-6">
+                  <div class="text-center pb-2">
+                    <div class="text-xs sm:text-sm font-extrabold text-slate-900 pb-1.5" style="border-bottom:1.5px solid #334155;">${esc(issueDt)}</div>
+                    <div class="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-slate-500 mt-1.5">Date of Issue</div>
+                  </div>
+                  <div class="flex justify-center">${awardSealSvg}</div>
+                  <div class="text-center pb-1">
+                    <div class="text-xs sm:text-sm font-extrabold text-slate-900 pt-6 pb-0.5" style="border-top:1.5px solid #334155;">${esc(teacherFullName)}</div>
+                    <div class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-700">${esc(sigTitle)}</div>
+                    <div class="text-[9px] italic uppercase tracking-wide text-slate-500">${esc(appTitle)}</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>`;
       } else {
-        pv.innerHTML = `<div class="space-y-4">
-          <div class="flex items-center justify-between gap-3 border-b-2 border-emerald-900 pb-4">
-            <div class="flex items-center gap-3"><img src="${logoSrc}" alt="Logo" class="w-14 h-14 rounded-full border-2 border-amber-400 object-cover bg-[#0a4738]" /><div><h2 class="text-lg font-extrabold text-emerald-950">${esc(state.profile.appTitle)}</h2><p class="text-xs text-slate-500">${esc(state.profile.teacherName)} • ${esc(state.profile.schoolName||'')}</p></div></div>
-            <div class="text-right"><div class="text-xs font-extrabold uppercase text-amber-700">Academic Marksheet</div><div class="text-xs font-semibold text-slate-600">${esc(exTitle)}</div></div>
+        pv.innerHTML = `
+        <div class="ms-print-frame mx-auto max-w-[820px] bg-white shadow-md" style="border:4px solid #0b4d3c; padding:3px;">
+          <div style="border:1.5px solid #d4a238; overflow:hidden;">
+            <!-- Header Banner -->
+            <div class="px-5 sm:px-8 py-5 sm:py-6 flex items-center gap-4" style="background:linear-gradient(135deg,#0b5d47 0%,#063a2c 100%); border-bottom:3px solid #d4a238;">
+              <img src="${logoSrc}" alt="Logo" class="w-16 h-16 sm:w-[74px] sm:h-[74px] rounded-full object-cover shrink-0 bg-[#0b4d3c]" style="border:2.5px solid #fff; box-shadow:0 0 0 2px #d4a238;" />
+              <div class="flex-1 text-center pr-0 sm:pr-12">
+                <h2 class="text-xl sm:text-3xl font-extrabold uppercase tracking-wide text-white leading-tight" style="font-family:Georgia, 'Times New Roman', serif;">${esc(appTitle)}</h2>
+                <p class="text-[11px] sm:text-xs font-medium text-emerald-100 mt-1">${esc(teacherSubLine)}</p>
+                <div class="text-xs sm:text-[13px] font-extrabold uppercase tracking-widest mt-2.5" style="color:#f0c954;">Official Academic Marksheet</div>
+              </div>
+            </div>
+
+            <div class="p-5 sm:p-8 space-y-5 bg-white">
+              <!-- Student Info Box -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-3 rounded-lg bg-slate-50/70 px-5 py-4" style="border:1px solid #cbd5e1;">
+                <div class="space-y-2.5">
+                  <div>
+                    <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Student Name</div>
+                    <div class="text-sm sm:text-base font-extrabold text-slate-900 mt-0.5">${esc(name)}</div>
+                  </div>
+                  <div>
+                    <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Class / Batch</div>
+                    <div class="text-sm font-bold text-slate-800 mt-0.5">${esc(clsLbl)}</div>
+                  </div>
+                </div>
+                <div class="space-y-2.5">
+                  <div>
+                    <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Roll No.</div>
+                    <div class="text-sm sm:text-base font-bold text-slate-900 mt-0.5">${esc(rollClean)}</div>
+                  </div>
+                  <div>
+                    <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Issue Date</div>
+                    <div class="text-sm font-bold text-slate-800 mt-0.5">${esc(issueDt)}</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Exam Title -->
+              <h3 class="text-center text-base sm:text-lg font-extrabold" style="color:#0b4d3c;">${esc(exTitle)}</h3>
+
+              <!-- Subject Marks Table -->
+              <div class="overflow-x-auto rounded-sm" style="border:1px solid #e2e8f0;">
+                <table class="ms-sheet-table w-full text-xs sm:text-[13px] border-collapse">
+                  <thead>
+                    <tr style="background:#0b4d3c; color:#ffffff;">
+                      <th class="py-2.5 px-3 text-left font-bold uppercase tracking-wider w-12">SL</th>
+                      <th class="py-2.5 px-3 text-left font-bold uppercase tracking-wider">Subject Name</th>
+                      <th class="py-2.5 px-3 text-center font-bold uppercase tracking-wider w-28">Full Marks</th>
+                      <th class="py-2.5 px-3 text-center font-bold uppercase tracking-wider w-24">Obtained</th>
+                      <th class="py-2.5 px-3 text-center font-bold uppercase tracking-wider w-20">%</th>
+                      <th class="py-2.5 px-3 text-center font-bold uppercase tracking-wider w-20">Grade</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${msSubjects.map((sub, idx) => {
+                      const p = sub.full ? Math.round((Number(sub.got||0)/Number(sub.full))*100) : 0;
+                      const g = calcGrade(p);
+                      return `<tr style="border-bottom:1px solid #e2e8f0; background:${idx%2===1?'#f8fafc':'#fff'};">
+                        <td class="py-2.5 px-3 text-slate-600 font-medium">${idx + 1}</td>
+                        <td class="py-2.5 px-3 font-semibold text-slate-900">${esc(sub.name)}</td>
+                        <td class="py-2.5 px-3 text-center text-slate-700">${sub.full}</td>
+                        <td class="py-2.5 px-3 text-center font-bold text-slate-900">${sub.got}</td>
+                        <td class="py-2.5 px-3 text-center text-slate-700">${p}%</td>
+                        <td class="py-2.5 px-3 text-center font-extrabold" style="color:${g==='F'?'#be123c':'#0b5d47'};">${g}</td>
+                      </tr>`;
+                    }).join('')}
+                  </tbody>
+                </table>
+              </div>
+
+              <!-- Summary Bars -->
+              <div class="space-y-3 pt-4 sm:pt-8">
+                <div class="rounded-md px-4 py-2 text-center text-xs sm:text-[13px] font-bold" style="background:#ecf7f3; border:1px solid #0b5d47; color:#064e3b;">
+                  Exam (${exWt}%): ${totalGot}/${totalFull} = ${examPct}% &nbsp;&nbsp;|&nbsp;&nbsp; Attendance (${attWt}%): ${attPct}%
+                </div>
+                <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 rounded-md px-4 py-3 text-center" style="border:2px solid #0b4d3c; background:#fff;">
+                  <div>
+                    <div class="text-[9px] font-bold uppercase tracking-wider text-slate-500">Exam %</div>
+                    <div class="text-base sm:text-lg font-extrabold text-slate-900 mt-0.5">${examPct}%</div>
+                  </div>
+                  <div>
+                    <div class="text-[9px] font-bold uppercase tracking-wider text-slate-500">Attendance %</div>
+                    <div class="text-base sm:text-lg font-extrabold text-slate-900 mt-0.5">${attPct}%</div>
+                  </div>
+                  <div>
+                    <div class="text-[9px] font-bold uppercase tracking-wider text-slate-500">Final %</div>
+                    <div class="text-base sm:text-lg font-extrabold mt-0.5" style="color:#0b4d3c;">${finalPct}%</div>
+                  </div>
+                  <div>
+                    <div class="text-[9px] font-bold uppercase tracking-wider text-slate-500">Grade / GPA</div>
+                    <div class="text-base sm:text-lg font-extrabold mt-0.5" style="color:#0b4d3c;">${finalGrade} (${finalGpa})</div>
+                  </div>
+                  <div class="col-span-2 sm:col-span-1">
+                    <div class="text-[9px] font-bold uppercase tracking-wider text-slate-500">Status</div>
+                    <div class="text-base sm:text-lg font-extrabold mt-0.5" style="color:${statusColor};">${statusText}</div>
+                  </div>
+                </div>
+              </div>
+
+              <p class="text-center text-xs sm:text-[13px] italic max-w-[640px] mx-auto pt-1" style="color:#475569; font-family:Georgia, 'Times New Roman', serif;">
+                "${esc(quoteText)}"
+              </p>
+
+              <!-- Signatures -->
+              <div class="grid grid-cols-2 gap-10 sm:gap-20 pt-10 sm:pt-14 pb-2 text-center">
+                <div class="pt-2" style="border-top:1.5px solid #475569;">
+                  <div class="text-xs font-semibold text-slate-700">Guardian Signature</div>
+                </div>
+                <div class="pt-2" style="border-top:1.5px solid #475569;">
+                  <div class="text-xs sm:text-sm font-extrabold text-slate-900">${esc(teacherFullName)}</div>
+                  <div class="text-[10px] sm:text-[11px] font-semibold text-slate-700">${esc(sigTitle)}</div>
+                  <div class="text-[9px] italic uppercase tracking-wide text-slate-500">${esc(appTitle)}</div>
+                </div>
+              </div>
+            </div>
           </div>
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs bg-slate-50 p-3 rounded-xl border border-slate-200">
-            <div><span class="text-slate-500">Name:</span> <b>${esc(name)}</b></div>
-            <div><span class="text-slate-500">Roll:</span> <b>${esc(roll)}</b></div>
-            <div><span class="text-slate-500">Class:</span> <b>${esc(clsLbl)}</b></div>
-            <div><span class="text-slate-500">Merit:</span> <b>${esc(merit)}</b></div>
-          </div>
-          <table class="w-full text-xs border-collapse border border-slate-200"><thead><tr class="bg-emerald-900 text-white"><th class="p-2.5 text-left">Subject</th><th class="p-2.5 text-center">Full Marks</th><th class="p-2.5 text-center">Obtained</th><th class="p-2.5 text-center">%</th><th class="p-2.5 text-center">Grade</th></tr></thead><tbody>
-            ${msSubjects.map(sub => { const p=sub.full?Math.round((sub.got/sub.full)*100):0; return `<tr class="border-t border-slate-200"><td class="p-2.5 font-semibold">${esc(sub.name)}</td><td class="p-2.5 text-center">${sub.full}</td><td class="p-2.5 text-center font-bold">${sub.got}</td><td class="p-2.5 text-center">${p}%</td><td class="p-2.5 text-center font-bold text-emerald-800">${calcGrade(p)}</td></tr>`; }).join('')}
-            <tr class="border-t-2 border-emerald-900 bg-emerald-50 font-extrabold"><td class="p-2.5">Total / Weighted (${exWt}% Exam + ${attWt}% Att ${attPct}%)</td><td class="p-2.5 text-center">${totalFull}</td><td class="p-2.5 text-center">${totalGot}</td><td class="p-2.5 text-center">${finalPct}%</td><td class="p-2.5 text-center text-emerald-900">${calcGrade(finalPct)}</td></tr>
-          </tbody></table>
-          <div class="grid grid-cols-2 gap-10 pt-10 text-center text-xs text-slate-600"><div class="border-t border-slate-400 pt-2">Guardian Signature</div><div class="border-t border-slate-400 pt-2 font-bold text-emerald-950">${esc(sig)}</div></div>
         </div>`;
       }
     }
@@ -3067,32 +3473,188 @@ let selectedAttBatches = []; // empty array = All Sub-folders
       openModal('syncHubModal');
     }
 
+    function getPortalScopeKey() {
+      const cid = document.getElementById('portalClassSelect')?.value || state.classes[0]?.id || 'default';
+      const sf = (document.getElementById('portalSubFolderSelect')?.value || '').trim();
+      return `${cid}__${sf || 'all'}`;
+    }
+    function populatePortalSubFolderSelect(selectedVal='') {
+      const sel = document.getElementById('portalSubFolderSelect');
+      if (!sel) return;
+      const cid = document.getElementById('portalClassSelect')?.value || state.classes[0]?.id;
+      const list = typeof getClassSubFolders === 'function' ? getClassSubFolders(cid) : [];
+      const opts = ['<option value="">All / General</option>'];
+      const seen = new Set(['']);
+      list.forEach(sf => {
+        if (!sf || seen.has(sf)) return;
+        seen.add(sf);
+        opts.push(`<option value="${esc(sf)}">${esc(sf)}</option>`);
+      });
+      if (selectedVal && !seen.has(selectedVal)) {
+        opts.push(`<option value="${esc(selectedVal)}">${esc(selectedVal)}</option>`);
+      }
+      sel.innerHTML = opts.join('');
+      sel.value = selectedVal || '';
+    }
+    function populatePortalRecipientSelect() {
+      const sel = document.getElementById('portalRecipientSelect');
+      if (!sel) return;
+      const prev = sel.value || 'all';
+      const cid = document.getElementById('portalClassSelect')?.value || state.classes[0]?.id;
+      const sf = (document.getElementById('portalSubFolderSelect')?.value || '').trim();
+      const stu = state.students
+        .filter(st => st.classId === cid && (!sf || (st.batch || '') === sf))
+        .sort((a, b) => String(a.roll).localeCompare(String(b.roll), undefined, { numeric: true }));
+      sel.innerHTML = '<option value="all">All Students / Group Message</option>' +
+        stu.map(st => `<option value="${esc(st.id)}">Roll ${esc(st.roll)} — ${esc(st.name)}${st.phone ? ' (' + esc(st.phone) + ')' : ''}</option>`).join('');
+      sel.value = stu.some(st => st.id === prev) ? prev : 'all';
+    }
+    function buildPortalShareText() {
+      const greeting = (document.getElementById('portalGreetingSelect')?.value || '').trim();
+      const notice = (document.getElementById('portalNoticeInput')?.value || '').trim();
+      const msg = (document.getElementById('portalPreviewText')?.value || '').trim();
+      const parts = [];
+      if (greeting) parts.push(greeting);
+      if (notice) parts.push(notice);
+      if (msg) parts.push(msg);
+      return parts.join('\n\n');
+    }
+    function renderPortalFiles() {
+      state.portalFiles ||= {};
+      const box = document.getElementById('portalFilesList');
+      const shareBtn = document.getElementById('btnSharePdfPortal');
+      if (!box) return;
+      const key = getPortalScopeKey();
+      const files = Array.isArray(state.portalFiles[key]) ? state.portalFiles[key] : [];
+      if (shareBtn) shareBtn.classList.toggle('hidden', files.length === 0);
+      if (!files.length) {
+        box.innerHTML = '';
+        return;
+      }
+      box.innerHTML = files.map(f => `
+        <div class="flex items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5">
+          <div class="min-w-0">
+            <div class="text-xs font-semibold text-slate-800 truncate">${esc(f.name)}</div>
+            <div class="text-[10px] text-slate-400">${f.size ? Math.max(1, Math.round(f.size/1024)) + ' KB' : ''}</div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" data-portal-view="${esc(f.id)}" class="px-2.5 py-1 rounded-md bg-emerald-700 hover:bg-emerald-800 text-white text-[10px] font-bold cursor-pointer">Open & Read</button>
+            <button type="button" data-portal-del="${esc(f.id)}" class="px-2 py-1 rounded-md bg-rose-50 hover:bg-rose-100 text-rose-600 text-[10px] font-bold cursor-pointer">✕</button>
+          </div>
+        </div>`).join('');
+      box.querySelectorAll('[data-portal-view]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const rec = await idbGet('portal_' + btn.dataset.portalView);
+          await openPlanRecordInViewer(rec);
+        });
+      });
+      box.querySelectorAll('[data-portal-del]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const fid = btn.dataset.portalDel;
+          try { await idbDel('portal_' + fid); } catch (e) {}
+          const k = getPortalScopeKey();
+          state.portalFiles[k] = (state.portalFiles[k] || []).filter(x => x.id !== fid);
+          saveState(); renderPortalFiles(); updatePortalShareLink();
+          showToast('File removed.');
+        });
+      });
+    }
+    async function handlePortalFileUpload(file) {
+      if (!file) return;
+      if (file.size > 12 * 1024 * 1024) return showToast('Max file size is 12 MB.');
+      const fid = makeId('pf');
+      const isTxt = (file.type || '').startsWith('text/') || /\.(txt|md|csv)$/i.test(file.name);
+      if (isTxt) {
+        const text = await file.text();
+        await idbPut('portal_' + fid, { isText: true, name: file.name, type: file.type || 'text/plain', text });
+      } else {
+        const buf = await file.arrayBuffer();
+        await idbPut('portal_' + fid, { isText: false, name: file.name, type: file.type || 'application/pdf', data: buf });
+      }
+      state.portalFiles ||= {};
+      const key = getPortalScopeKey();
+      state.portalFiles[key] ||= [];
+      state.portalFiles[key].push({ id: fid, name: file.name, type: file.type || '', size: file.size || 0 });
+      saveState(); renderPortalFiles(); updatePortalShareLink();
+      showToast('File attached!');
+    }
+    async function sharePortalPdfAndMessage() {
+      const key = getPortalScopeKey();
+      const filesMeta = (state.portalFiles && Array.isArray(state.portalFiles[key])) ? state.portalFiles[key] : [];
+      if (!filesMeta.length) return showToast('Attach a PDF or file first.');
+      const shareText = buildPortalShareText();
+      const shareFiles = [];
+      for (const fm of filesMeta) {
+        const rec = await idbGet('portal_' + fm.id);
+        if (!rec) continue;
+        if (rec.isText) {
+          shareFiles.push(new File([rec.text || ''], rec.name || 'message.txt', { type: rec.type || 'text/plain' }));
+        } else {
+          const bytes = await extractFileBytes(rec.data);
+          shareFiles.push(new File([bytes], rec.name || 'document.pdf', { type: rec.type || 'application/pdf' }));
+        }
+      }
+      if (navigator.canShare && navigator.canShare({ files: shareFiles })) {
+        try {
+          await navigator.share({ files: shareFiles, title: state.profile.appTitle || "Shafiq's English Tracker", text: shareText });
+        } catch (err) {
+          if (err && err.name !== 'AbortError') showToast('Could not open share sheet.');
+        }
+      } else {
+        showToast('Direct file sharing is supported on phone/tablet Chrome.');
+      }
+    }
+    function savePortalMessageDraft() {
+      state.portalMessages ||= {};
+      const key = getPortalScopeKey();
+      state.portalMessages[key] = {
+        greeting: document.getElementById('portalGreetingSelect')?.value || '',
+        notice: document.getElementById('portalNoticeInput')?.value || '',
+        message: document.getElementById('portalPreviewText')?.value || ''
+      };
+      saveState();
+    }
+    function loadPortalMessageDraft() {
+      state.portalMessages ||= {};
+      const key = getPortalScopeKey();
+      const draft = state.portalMessages[key] || {};
+      const gEl = document.getElementById('portalGreetingSelect');
+      const nEl = document.getElementById('portalNoticeInput');
+      const mEl = document.getElementById('portalPreviewText');
+      if (gEl) gEl.value = draft.greeting || '';
+      if (nEl) nEl.value = draft.notice || '';
+      if (mEl) mEl.value = draft.message || '';
+    }
+    function updatePortalShareLink() {
+      const shareText = buildPortalShareText();
+      const recId = document.getElementById('portalRecipientSelect')?.value || 'all';
+      let phoneDigits = '';
+      if (recId !== 'all') {
+        const stu = state.students.find(x => x.id === recId);
+        if (stu && stu.phone) {
+          phoneDigits = String(stu.phone).replace(/[^\d]/g, '');
+        }
+      }
+      const waPhone = phoneDigits ? (phoneDigits.startsWith('88') ? phoneDigits : (phoneDigits.startsWith('01') ? '88' + phoneDigits : phoneDigits)) : '';
+      const wa = document.getElementById('btnWhatsAppPortal');
+      if (wa) wa.href = waPhone ? `https://wa.me/${waPhone}?text=${encodeURIComponent(shareText)}` : `https://wa.me/?text=${encodeURIComponent(shareText)}`;
+      const sms = document.getElementById('btnSmsPortal');
+      if (sms) sms.href = phoneDigits ? `sms:${phoneDigits}?body=${encodeURIComponent(shareText)}` : `sms:?body=${encodeURIComponent(shareText)}`;
+    }
     function openPortalModal() {
       syncAllDropdowns();
-      document.getElementById('portalMonthLabel').value = formatMonth(state.selectedMonth);
-      updatePortalPreview(); openModal('portalModal');
+      const ml = document.getElementById('portalMonthLabel');
+      if (ml) ml.value = formatMonth(state.selectedMonth);
+      populatePortalSubFolderSelect('');
+      populatePortalRecipientSelect();
+      loadPortalMessageDraft();
+      renderPortalFiles();
+      updatePortalShareLink();
+      openModal('portalModal');
     }
     function updatePortalPreview() {
-      const cid = document.getElementById('portalClassSelect').value || state.classes[0]?.id;
-      const cls = getClassById(cid);
-      const notice = document.getElementById('portalNoticeInput').value.trim();
-      const stu = state.students.filter(s=>s.classId===cid);
-      const lines = [
-        `📘 ${state.profile.appTitle} — Student & Parent Portal`,
-        `Class: ${classLabel(cls)} | Month: ${formatMonth(state.selectedMonth)}`,
-        `Teacher: ${state.profile.teacherName}`,
-        notice ? `\n📢 Notice: ${notice}` : '',
-        `\n👥 Summary (${stu.length} students, private phone hidden):`
-      ];
-      stu.forEach(s => {
-        const att = getStudentAttStats(s.id, state.selectedMonth);
-        const fee = getFeeRecord(s.id);
-        const due = Math.max(0, (Number(s.fee)||0) - (Number(fee.paid)||0));
-        lines.push(`• Roll ${s.roll} - ${s.name}: Att ${att.pct}% (P:${att.P}, A:${att.A}, HW:${att.HW})`);
-      });
-      const text = lines.filter(Boolean).join('\n');
-      document.getElementById('portalPreviewText').value = text;
-      document.getElementById('btnWhatsAppPortal').href = `https://wa.me/?text=${encodeURIComponent(text)}`;
+      savePortalMessageDraft();
+      updatePortalShareLink();
     }
 
     function escapePortalHtml(v) {
@@ -3101,17 +3663,19 @@ let selectedAttBatches = []; // empty array = All Sub-folders
 
     function openStudentViewPreview() {
       const cid = document.getElementById('portalClassSelect').value || state.classes[0]?.id;
+      const sf = (document.getElementById('portalSubFolderSelect')?.value || '').trim();
       const cls = getClassById(cid);
       const notice = document.getElementById('portalNoticeInput').value.trim();
+      const customMsg = (document.getElementById('portalPreviewText')?.value || '').trim();
       const monthLabel = formatMonth(state.selectedMonth);
-      const stu = state.students.filter(s => s.classId === cid);
+      const stu = state.students.filter(s => s.classId === cid && (!sf || (s.batch || '') === sf));
       const exams = state.exams.filter(e => e.classId === cid);
       const notes = state.topicNotes.filter(n => !n.classId || n.classId === cid);
 
-      const logoSrc = state.customLogo || DEFAULT_LOGO_SRC;
+      const logoSrc = (state.profile && state.profile.customLogo) || state.customLogo || DEFAULT_LOGO_SRC;
       document.getElementById('svpLogoImg').src = logoSrc;
       document.getElementById('svpAppTitle').textContent = state.profile.appTitle || "Shafiq's English Tracker";
-      document.getElementById('svpSubtitle').textContent = `${classLabel(cls)} • ${monthLabel} • ${state.profile.teacherName || ''}`;
+      document.getElementById('svpSubtitle').textContent = `${classLabel(cls)}${sf ? ' • ' + sf : ''} • ${monthLabel} • ${state.profile.teacherName || ''}`;
 
       let totalPct = 0, paidCount = 0, dueTotal = 0;
       const stuRows = stu.map(s => {
@@ -3347,14 +3911,38 @@ let selectedAttBatches = []; // empty array = All Sub-folders
         downloadCsv(`results-${ex.title.replace(/[^a-z0-9]+/gi,'-').toLowerCase()}.csv`, rows);
       });
       document.getElementById('btnOpenPortal').addEventListener('click', openPortalModal);
-      document.getElementById('portalClassSelect').addEventListener('change', updatePortalPreview);
+      document.getElementById('portalClassSelect').addEventListener('change', () => {
+        populatePortalSubFolderSelect('');
+        populatePortalRecipientSelect();
+        loadPortalMessageDraft();
+        renderPortalFiles();
+        updatePortalShareLink();
+      });
+      document.getElementById('portalSubFolderSelect')?.addEventListener('change', () => {
+        populatePortalRecipientSelect();
+        loadPortalMessageDraft();
+        renderPortalFiles();
+        updatePortalShareLink();
+      });
+      document.getElementById('portalRecipientSelect')?.addEventListener('change', updatePortalShareLink);
+      document.getElementById('portalGreetingSelect')?.addEventListener('change', updatePortalPreview);
       document.getElementById('portalNoticeInput').addEventListener('input', updatePortalPreview);
+      document.getElementById('portalPreviewText').addEventListener('input', updatePortalPreview);
+      document.getElementById('portalFileInput')?.addEventListener('change', async e => {
+        await handlePortalFileUpload(e.target.files?.[0]);
+        e.target.value = '';
+      });
+      document.getElementById('portalImageInput')?.addEventListener('change', async e => {
+        await handlePortalFileUpload(e.target.files?.[0]);
+        e.target.value = '';
+      });
+      document.getElementById('btnSharePdfPortal')?.addEventListener('click', sharePortalPdfAndMessage);
       document.getElementById('btnPreviewStudentView').addEventListener('click', openStudentViewPreview);
       document.getElementById('btnSvpPrint').addEventListener('click', () => window.print());
       document.getElementById('btnCopyPortalText').addEventListener('click', () => {
-        const txt = document.getElementById('portalPreviewText').value;
+        const txt = buildPortalShareText();
         navigator.clipboard?.writeText(txt).catch(()=>{ const ta=document.getElementById('portalPreviewText'); ta.select(); document.execCommand('copy'); });
-        showToast('Summary copied for sharing!');
+        showToast('Message copied for sharing!');
       });
       document.getElementById('btnHeaderCustomize').addEventListener('click', () => switchTab('customize'));
       document.getElementById('btnChangeLogo').addEventListener('click', () => document.getElementById('logoFileInput').click());
@@ -3752,8 +4340,9 @@ let selectedAttBatches = []; // empty array = All Sub-folders
         else document.getElementById('editWeekendWarning').classList.remove('hidden');
       });
       document.getElementById('editStatusGroup').addEventListener('click', e => { const b=e.target.closest('[data-status]'); if(b){ currentEditStatus=b.dataset.status; updateEditStatusBtns(); } });
+      document.getElementById('editClassSelect')?.addEventListener('change', (e) => { populateEditSubFolderSelect(e.target.value, ''); });
       document.getElementById('btnSaveLessonEdit').addEventListener('click', async () => {
-        const d={ classId:document.getElementById('editClassSelect').value, paper:document.getElementById('editPaperSelect').value, date:document.getElementById('editDateInput').value, dayIndex:Number(document.getElementById('editDaySelect').value), period:document.getElementById('editPeriodSelect').value, unit:document.getElementById('editUnit').value.trim()||'Unit 1', lessonNo:document.getElementById('editLessonNo').value.trim()||'Lesson 1', title:document.getElementById('editTitle').value.trim()||'Scheduled Lesson', status:currentEditStatus, note:document.getElementById('editNote').value.trim() };
+        const d={ classId:document.getElementById('editClassSelect').value, subFolder:(document.getElementById('editSubFolderSelect')?.value||'').trim(), paper:document.getElementById('editPaperSelect').value, date:document.getElementById('editDateInput').value, dayIndex:Number(document.getElementById('editDaySelect').value), period:document.getElementById('editPeriodSelect').value, unit:document.getElementById('editUnit').value.trim()||'Unit 1', lessonNo:document.getElementById('editLessonNo').value.trim()||'Lesson 1', title:document.getElementById('editTitle').value.trim()||'Scheduled Lesson', status:currentEditStatus, note:document.getElementById('editNote').value.trim() };
         if(!d.date) return showToast('Pick a date.');
         let lessonObj = null;
         if(currentEditLessonId){ lessonObj=state.lessons.find(x=>x.id===currentEditLessonId); if(lessonObj) Object.assign(lessonObj,d); }
@@ -3857,59 +4446,7 @@ let selectedAttBatches = []; // empty array = All Sub-folders
         else if (action==='add-on-date') openLessonModal(null, el.dataset.date);
         else if (action==='jump-class') { trackerFilterClass=el.dataset.class; switchTab('tracker'); }
         else if (action==='upload-plan') { currentUploadId=id; const l=state.lessons.find(x=>x.id===id); document.getElementById('uploadModalSub').textContent=`${classLabel(getClassById(l.classId))} • ${l.unit} ${l.lessonNo}`; document.getElementById('planTextTitle').value=`${l.unit} ${l.lessonNo}`; window._selectedPlanFile=null; document.getElementById('planFileInput').value=''; document.getElementById('planImageInput').value=''; document.getElementById('planTextBody').value=''; openModal('uploadPlanModal'); }
-        else if (action==='view-plan') {
-          const rec=await idbGet(id); if(!rec) return showToast('Plan file not found.');
-          document.getElementById('viewerTitle').textContent=rec.name;
-          const b=document.getElementById('viewerBody'), dl=document.getElementById('btnDownloadPlan'), fm=document.getElementById('btnFontMinus'), fp=document.getElementById('btnFontPlus'), meta=document.getElementById('viewerMeta');
-          if(currentViewerUrl) { URL.revokeObjectURL(currentViewerUrl); currentViewerUrl=null; }
-          window._currentPdfDoc = null; window._currentPdfScale = 1.4;
-          const fileType = (rec.type || '').toLowerCase();
-          const fileName = (rec.name || '').toLowerCase();
-          const isPdf = fileType === 'application/pdf' || fileName.endsWith('.pdf');
-          const isImg = fileType.startsWith('image/') || /\.(png|jpe?g|webp|gif|bmp)$/.test(fileName);
-          if(rec.isText){
-            meta.textContent='Inline Text View';
-            fm.classList.remove('hidden'); fp.classList.remove('hidden'); dl.classList.add('hidden');
-            viewerFontSize=15;
-            b.innerHTML=`<div id="viewerTextContent" class="bg-white rounded-2xl p-6 whitespace-pre-wrap leading-relaxed shadow-sm" style="font-size:15px">${esc(rec.text)}</div>`;
-            openModal('viewerModal');
-          } else if (isImg) {
-            meta.textContent='Inline Image View';
-            fm.classList.remove('hidden'); fp.classList.remove('hidden'); dl.classList.add('hidden');
-            const blob=new Blob([rec.data],{type:rec.type||'image/png'});
-            currentViewerUrl=URL.createObjectURL(blob);
-            b.innerHTML=`<div class="flex justify-center"><img id="viewerImgEl" src="${currentViewerUrl}" style="width:100%;max-width:100%;height:auto;" class="rounded-xl shadow-sm bg-white" /></div>`;
-            openModal('viewerModal');
-          } else if (isPdf) {
-            meta.textContent='Loading PDF pages inside app...';
-            fm.classList.remove('hidden'); fp.classList.remove('hidden'); dl.classList.add('hidden');
-            b.innerHTML=`<div id="pdfPagesWrap" class="flex flex-col items-center gap-4 py-2"><div class="text-xs font-semibold text-slate-500">Rendering PDF inside viewer (no download needed)...</div></div>`;
-            openModal('viewerModal');
-            try {
-              if (!window.pdfjsLib) throw new Error('PDF.js not loaded');
-              pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-              const copyBuf = rec.data instanceof ArrayBuffer ? rec.data.slice(0) : new Uint8Array(rec.data).buffer;
-              const pdf = await pdfjsLib.getDocument({ data: copyBuf }).promise;
-              window._currentPdfDoc = pdf;
-              meta.textContent = `${pdf.numPages} page${pdf.numPages>1?'s':''} • Inline PDF View`;
-              await renderPdfPagesInline(pdf, window._currentPdfScale);
-            } catch (err) {
-              const blob=new Blob([rec.data],{type:'application/pdf'});
-              currentViewerUrl=URL.createObjectURL(blob);
-              dl.href=currentViewerUrl; dl.download=rec.name; dl.classList.remove('hidden');
-              meta.textContent='PDF Viewer unavailable offline';
-              b.innerHTML=`<div class="bg-white rounded-2xl p-6 text-center space-y-2"><p class="text-sm font-bold text-slate-800">Connect to internet once to render PDF inline</p><p class="text-xs text-slate-500">For instant offline viewing on your tablet, upload lesson plans as Text or Image.</p></div>`;
-            }
-          } else {
-            meta.textContent='Preview unavailable for this format';
-            fm.classList.add('hidden'); fp.classList.add('hidden');
-            const blob=new Blob([rec.data],{type:rec.type||'application/octet-stream'});
-            currentViewerUrl=URL.createObjectURL(blob);
-            dl.href=currentViewerUrl; dl.download=rec.name; dl.classList.remove('hidden');
-            b.innerHTML=`<div class="bg-white rounded-2xl p-6 text-center space-y-2"><p class="text-sm font-bold text-slate-800">This file format (${esc(rec.type||'file')}) cannot be rendered directly inside the browser.</p><p class="text-xs text-slate-500">Tip: Upload as PDF, Image (JPG/PNG), or Text for instant inline reading without downloading.</p></div>`;
-            openModal('viewerModal');
-          }
-        }
+        else if (action==='view-plan') { const rec = await idbGet(id); await openPlanRecordInViewer(rec); }
         else if (action==='delete-plan') { askConfirm('Delete Plan','Remove attached lesson plan?',async()=>{ try{await idbDel(id);}catch{} const l=state.lessons.find(x=>x.id===id); if(l)l.planMeta=null; saveState(); renderAll(); }); }
         else if (action==='add-student') document.getElementById('btnAddStudentModal').click();
         else if (action==='view-stu-file') { const rec = await idbGet('stu_' + id); await openPlanRecordInViewer(rec); }

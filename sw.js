@@ -1,4 +1,4 @@
-const CACHE_NAME = 'shafiq-english-tracker-v1-sv17';
+const CACHE_NAME = 'shafiq-english-tracker-v1-sv23';
 const APP_ASSETS = [
   './',
   './index.html',
@@ -34,7 +34,8 @@ self.addEventListener('fetch', event => {
     caches.match(event.request).then(cached => {
       const fetchPromise = fetch(event.request)
         .then(networkRes => {
-          if (networkRes && networkRes.status === 200 && event.request.url.startsWith(self.location.origin)) {
+          const isPdfJsCdn = /pdf(\.worker)?\.min\.js/.test(event.request.url) && /^https:\/\/(cdnjs\.cloudflare\.com|cdn\.jsdelivr\.net|unpkg\.com)\//.test(event.request.url);
+          if (networkRes && (networkRes.status === 200 || networkRes.type === 'opaque') && (event.request.url.startsWith(self.location.origin) || isPdfJsCdn)) {
             const copy = networkRes.clone();
             caches.open(CACHE_NAME).then(cache => cache.put(event.request, copy)).catch(() => {});
           }

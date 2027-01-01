@@ -401,22 +401,51 @@
 
     <!-- ============ 5. STUDENTS & BATCHES (Ayan's Academy) ============ -->
     <section id="view-students" class="hidden space-y-4">
-      <div class="soft-card rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
-        <div class="flex flex-wrap items-center gap-2">
-          <select id="stuClassFilter" class="text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 cursor-pointer"></select>
-          <input id="stuSearchInput" type="search" placeholder="Search name, roll, or batch..." class="text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 w-48 sm:w-56" />
-          <span id="stuCapacityBadge" class="px-3 py-1.5 rounded-full bg-sky-50 text-sky-900 border border-sky-200 text-xs font-bold">0 Students</span>
-        </div>
-        <div class="flex flex-wrap gap-2">
-          <button id="btnImportStudentsCsv" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold cursor-pointer">Import CSV/TXT</button>
-          <button id="btnAddStudentModal" class="px-3.5 py-2 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-semibold cursor-pointer">+ Add Student</button>
+      <div class="soft-card rounded-2xl p-4 sm:p-5 bg-white border border-slate-200/80 shadow-sm">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div class="space-y-2.5 flex-1">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-500 mb-1">Class Filter</label>
+                <select id="stuClassFilter" class="w-full text-xs sm:text-sm font-medium text-slate-800 bg-white border border-slate-200 rounded-xl px-3 py-2 cursor-pointer"></select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-500 mb-1">Sub-folder</label>
+                <select id="stuSubFilter" class="w-full text-xs sm:text-sm font-medium text-slate-800 bg-white border border-slate-200 rounded-xl px-3 py-2 cursor-pointer"><option value="all">All Sub-folders</option></select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-500 mb-1">Search Student</label>
+                <input id="stuSearchInput" type="search" placeholder="Name or Roll..." class="w-full text-xs sm:text-sm bg-white border border-slate-200 rounded-xl px-3 py-2" />
+              </div>
+            </div>
+            <div>
+              <span id="stuCapacityBadge" class="inline-block px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 text-[11px] font-bold">0 Students</span>
+            </div>
+          </div>
+          <div class="flex flex-col gap-2 shrink-0 lg:items-end">
+            <div class="flex flex-wrap gap-2">
+              <button id="btnStuManageSubFolders" type="button" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 text-xs font-bold cursor-pointer">Manage Sub-folders</button>
+              <button id="btnImportStudentsCsv" type="button" class="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-bold cursor-pointer">Import List (CSV/TXT)</button>
+            </div>
+            <button id="btnAddStudentModal" type="button" class="px-4 py-2.5 rounded-xl bg-[#0b4f4a] hover:bg-[#083e3a] text-white text-xs font-bold shadow-xs cursor-pointer">+ Add New Student</button>
+          </div>
         </div>
       </div>
-      <div class="soft-card rounded-2xl overflow-hidden">
+
+      <div class="soft-card rounded-2xl overflow-hidden bg-white border border-slate-200/80 shadow-sm">
         <div class="overflow-x-auto">
-          <table class="w-full text-xs sm:text-sm border-collapse min-w-[780px]">
-            <thead><tr class="bg-emerald-900 text-white"><th class="p-3 text-left">Roll</th><th class="p-3 text-left">Student Name</th><th class="p-3 text-left">Class & Batch</th><th class="p-3 text-left">Group</th><th class="p-3 text-left">Guardian Phone</th><th class="p-3 text-left">Monthly Fee</th><th class="p-3 text-left">Actions</th></tr></thead>
-            <tbody id="studentsTableBody" class="divide-y divide-slate-200"></tbody>
+          <table class="w-full text-xs sm:text-sm border-collapse min-w-[760px]">
+            <thead>
+              <tr class="bg-slate-50 text-slate-500 text-[11px] font-bold uppercase tracking-wider border-b border-slate-200">
+                <th class="px-4 py-3 text-left w-16">Roll</th>
+                <th class="px-4 py-3 text-left">Student Name</th>
+                <th class="px-4 py-3 text-left">Class & Sub-folder</th>
+                <th class="px-4 py-3 text-left">Guardian Phone</th>
+                <th class="px-4 py-3 text-center">File</th>
+                <th class="px-4 py-3 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="studentsTableBody" class="divide-y divide-slate-100"></tbody>
           </table>
         </div>
       </div>
@@ -842,24 +871,86 @@
 
   <!-- 4. Student Add/Edit Modal -->
   <div id="studentModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-3">
-    <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl overflow-hidden">
-      <div class="bg-emerald-900 text-white px-5 py-3.5 flex justify-between items-center"><h3 id="stuModalTitle" class="text-base font-bold">Add Student</h3><button data-close="studentModal" class="w-8 h-8 rounded-lg bg-white/10 cursor-pointer">✕</button></div>
-      <div class="p-5 space-y-3">
-        <div><label class="block text-xs font-semibold text-slate-700 mb-1">Student Full Name *</label><input id="stuName" type="text" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm" /></div>
-        <div class="grid grid-cols-2 gap-3">
-          <div><label class="block text-xs font-semibold text-slate-700 mb-1">Class *</label><select id="stuClass" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm"></select></div>
-          <div><label class="block text-xs font-semibold text-slate-700 mb-1">Batch / Sub-folder</label><input id="stuBatch" type="text" placeholder="e.g., Morning Batch" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm" /></div>
-        </div>
-        <div class="grid grid-cols-3 gap-2.5">
-          <div><label class="block text-xs font-semibold text-slate-700 mb-1">Roll *</label><input id="stuRoll" type="text" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm" /></div>
-          <div><label class="block text-xs font-semibold text-slate-700 mb-1">Group</label><input id="stuGroup" type="text" placeholder="General" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm" /></div>
-          <div><label class="block text-xs font-semibold text-slate-700 mb-1">Monthly Fee (৳)</label><input id="stuFee" type="number" min="0" value="1000" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm" /></div>
-        </div>
-        <div><label class="block text-xs font-semibold text-slate-700 mb-1">Guardian Phone</label><input id="stuPhone" type="tel" placeholder="01XXXXXXXXX" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm" /></div>
+    <div class="bg-white rounded-2xl max-w-lg w-full max-h-[92vh] shadow-2xl overflow-hidden flex flex-col">
+      <div class="px-5 py-4 flex justify-between items-center border-b border-slate-100">
+        <h3 id="stuModalTitle" class="text-base sm:text-lg font-extrabold text-slate-900">Add New Student</h3>
+        <button data-close="studentModal" type="button" class="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-500 font-bold cursor-pointer">✕</button>
       </div>
-      <div class="bg-slate-50 px-5 py-3 flex justify-end gap-2 border-t border-slate-100">
-        <button data-close="studentModal" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 cursor-pointer">Cancel</button>
-        <button id="btnSaveStudent" class="px-5 py-2 rounded-xl text-xs font-semibold bg-emerald-800 text-white cursor-pointer">Save Student</button>
+      <div class="p-5 space-y-4 overflow-y-auto flex-1">
+        <div class="grid grid-cols-2 rounded-xl bg-slate-100 p-1">
+          <button id="stuTabSingle" type="button" class="py-2 rounded-lg text-xs font-bold bg-white text-[#0b4f4a] shadow-xs cursor-pointer">Single Student</button>
+          <button id="stuTabBulk" type="button" class="py-2 rounded-lg text-xs font-bold text-slate-600 cursor-pointer">Upload Name List (File)</button>
+        </div>
+
+        <div id="stuSinglePane" class="space-y-3.5">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Student Full Name *</label>
+            <input id="stuName" type="text" placeholder="e.g., Tanvir Ahmed" class="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm" />
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Class *</label>
+              <select id="stuClass" class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs font-semibold cursor-pointer"></select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Sub-folder</label>
+              <select id="stuBatch" class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs font-semibold cursor-pointer"><option value="">None (Main)</option></select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Group</label>
+              <select id="stuGroup" class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs font-semibold cursor-pointer">
+                <option value="">General / None</option>
+                <option value="Science">Science</option>
+                <option value="Humanities">Humanities</option>
+                <option value="Business Studies">Business Studies</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Roll No *</label>
+              <input id="stuRoll" type="text" placeholder="1" class="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Guardian Phone *</label>
+              <input id="stuPhone" type="tel" placeholder="017XXXXXXXX" class="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1.5">Attach Student File / Photo (Optional — PDF, Image up to 15 MB)</label>
+            <div class="flex flex-wrap items-center gap-2.5">
+              <label for="stuFileInput" class="px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-200 text-xs font-bold cursor-pointer">Choose File</label>
+              <input id="stuFileInput" type="file" class="hidden" />
+              <span id="stuFileInfo" class="text-xs text-slate-500">No file chosen</span>
+              <button id="btnStuViewFile" type="button" class="hidden px-2.5 py-1 rounded-lg bg-amber-400 text-amber-950 text-[11px] font-bold cursor-pointer">👁 View</button>
+            </div>
+          </div>
+          <input id="stuFee" type="hidden" value="0" />
+        </div>
+
+        <div id="stuBulkPane" class="hidden space-y-3">
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Target Class *</label>
+              <select id="stuBulkClass" class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold"></select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Sub-folder</label>
+              <select id="stuBulkBatch" class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold"><option value="">None (Main)</option></select>
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Upload CSV/TXT or Paste Names (One per line: Name, Roll, Phone, Group)</label>
+            <label for="stuBulkFileInput" class="inline-block mb-2 px-3 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs font-bold cursor-pointer">📄 Choose CSV / TXT File</label>
+            <input id="stuBulkFileInput" type="file" class="hidden" />
+            <textarea id="stuBulkTextarea" rows="5" placeholder="Anisha Tahsin, 1, 01747349999, Science&#10;Adiba Sultana, 1, 01787847837, Humanities" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-mono"></textarea>
+          </div>
+        </div>
+      </div>
+      <div class="bg-slate-50 px-5 py-3.5 flex justify-end gap-2 border-t border-slate-100">
+        <button data-close="studentModal" type="button" class="px-4 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-xs font-bold text-slate-700 cursor-pointer">Cancel</button>
+        <button id="btnSaveStudent" type="button" class="px-5 py-2 rounded-xl text-xs font-bold bg-[#0b4f4a] hover:bg-[#083e3a] text-white cursor-pointer">Save Student</button>
+        <button id="btnSaveBulkStudents" type="button" class="hidden px-5 py-2 rounded-xl text-xs font-bold bg-[#0b4f4a] hover:bg-[#083e3a] text-white cursor-pointer">Add All Students</button>
       </div>
     </div>
   </div>
@@ -1034,7 +1125,37 @@
             <label for="importSyncJsonInput" class="px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-500 text-amber-950 text-xs font-bold cursor-pointer text-center">⬆ Import from Ayan's Academy</label>
             <input id="importSyncJsonInput" type="file" class="hidden" />
           </div>
-          <div id="syncResultBanner" class="hidden rounded-xl p-3 bg-emerald-100 border border-emerald-300 text-emerald-950 text-xs font-semibold"></div>
+          <div id="syncFilterPanel" class="hidden rounded-xl border border-amber-200 bg-amber-50/50 p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h4 class="text-xs font-extrabold text-amber-950 uppercase tracking-wide">3. Select Class / Sub-folder / Group to Sync</h4>
+            <span id="syncSourceBadge" class="px-2 py-0.5 rounded-full bg-white border border-amber-200 text-[10px] font-bold text-amber-900"></span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Class</label>
+              <select id="syncSelClass" class="w-full rounded-xl border border-slate-200 bg-white px-2.5 py-2 font-semibold cursor-pointer"><option value="all">All Classes</option></select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Sub-folder / Batch</label>
+              <select id="syncSelBatch" class="w-full rounded-xl border border-slate-200 bg-white px-2.5 py-2 font-semibold cursor-pointer"><option value="all">All Sub-folders</option></select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Group</label>
+              <select id="syncSelGroup" class="w-full rounded-xl border border-slate-200 bg-white px-2.5 py-2 font-semibold cursor-pointer"><option value="all">All Groups</option></select>
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-3 text-xs font-semibold text-slate-700 pt-1">
+            <label class="inline-flex items-center gap-1.5 cursor-pointer"><input id="syncChkStudents" type="checkbox" checked class="accent-emerald-700" /> Students</label>
+            <label class="inline-flex items-center gap-1.5 cursor-pointer"><input id="syncChkAtt" type="checkbox" checked class="accent-emerald-700" /> Attendance</label>
+            <label class="inline-flex items-center gap-1.5 cursor-pointer"><input id="syncChkExams" type="checkbox" checked class="accent-emerald-700" /> Results / Exams</label>
+            <label class="inline-flex items-center gap-1.5 cursor-pointer"><input id="syncChkNotes" type="checkbox" checked class="accent-emerald-700" /> Topic Notes</label>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-amber-200/70">
+            <span id="syncMatchPreview" class="text-xs font-bold text-emerald-900"></span>
+            <button id="btnPullSelectedSync" type="button" class="px-4 py-2 rounded-xl bg-[#0b4f4a] hover:bg-[#083e3a] text-white text-xs font-bold cursor-pointer">⇄ Pull & Merge Selected</button>
+          </div>
+        </div>
+        <div id="syncResultBanner" class="hidden rounded-xl p-3 bg-emerald-100 border border-emerald-300 text-emerald-950 text-xs font-semibold"></div>
         </div>
       </div>
       <div class="bg-slate-50 px-5 py-3 flex justify-end border-t border-slate-100">
@@ -1304,11 +1425,11 @@
       const td = todayStr();
       const subjects = ['English 1st Paper', 'English 2nd Paper'];
       const classes = [
-        { id:'c1', name:'Class 6', section:'Morning', defaultPaper:'English 1st Paper' },
-        { id:'c2', name:'Class 7', section:'Morning', defaultPaper:'English 1st Paper' },
-        { id:'c3', name:'Class 8', section:'Batch A', defaultPaper:'English 1st Paper' },
-        { id:'c4', name:'Class 9', section:'Batch A', defaultPaper:'English 1st Paper' },
-        { id:'c5', name:'Class 10', section:'SSC Batch', defaultPaper:'English 2nd Paper' }
+        { id:'c1', name:'Class 6', section:'', defaultPaper:'English 1st Paper' },
+        { id:'c2', name:'Class 7', section:'', defaultPaper:'English 1st Paper' },
+        { id:'c3', name:'Class 8', section:'', defaultPaper:'English 1st Paper' },
+        { id:'c4', name:'Class 9', section:'', defaultPaper:'English 1st Paper' },
+        { id:'c5', name:'Class 10', section:'', defaultPaper:'English 2nd Paper' }
       ];
       const students = [
         { id:'s1', name:'Ayan Islam', classId:'c1', batch:'Morning', group:'General', roll:'1', phone:'01711000001', fee:1000 },
@@ -1418,7 +1539,7 @@
 
     const getSubjects = () => (Array.isArray(state.subjects) && state.subjects.length ? state.subjects : (state.subjects = ['English 1st Paper','English 2nd Paper']));
     const getClassById = id => state.classes.find(c => c.id === id) || state.classes[0];
-    const classLabel = c => c ? (c.section ? `${c.name} (${c.section})` : c.name) : '';
+    const classLabel = c => c ? c.name : '';
     const shortSub = p => p === 'English 1st Paper' ? '1st' : p === 'English 2nd Paper' ? '2nd' : (String(p||'').length>10 ? String(p).slice(0,9)+'…' : p);
     function paperBadge(paper) {
       const pal = ['bg-teal-50 text-teal-800 border-teal-200','bg-indigo-50 text-indigo-800 border-indigo-200','bg-amber-50 text-amber-800 border-amber-200','bg-sky-50 text-sky-800 border-sky-200','bg-purple-50 text-purple-800 border-purple-200'];
@@ -1468,7 +1589,7 @@
       const el = document.getElementById(elId); if (!el) return;
       const prev = el.value;
       el.innerHTML = (includeAll ? `<option value="all">All Classes</option>` : '') +
-        state.classes.map(c => `<option value="${c.id}">${esc(classLabel(c))}</option>`).join('');
+        state.classes.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('');
       if (Array.from(el.options).some(o => o.value === prev)) el.value = prev;
     }
 
@@ -1769,20 +1890,58 @@
       </div>`).join('') : `<div class="soft-card rounded-2xl p-8 text-center text-emerald-700 font-bold">No missed classes this month!</div>`;
     }
 
+    function syncStuSubDropdown(selectId, classId, includeAll=false, selectedVal='') {
+      const sel = document.getElementById(selectId);
+      if (!sel) return;
+      state.subFolders ||= {};
+      const allBatches = (!classId || classId==='all')
+        ? [...new Set([...Object.values(state.subFolders).flat(), ...state.students.map(s=>(s.batch||'').trim())].filter(Boolean))].sort()
+        : getClassSubFolders(classId);
+      const firstOpt = includeAll ? `<option value="all">All Sub-folders</option>` : `<option value="">None (Main)</option>`;
+      sel.innerHTML = firstOpt + allBatches.map(b => `<option value="${esc(b)}">${esc(b)}</option>`).join('');
+      if (selectedVal && (selectedVal==='all' || allBatches.includes(selectedVal))) sel.value = selectedVal;
+      else sel.value = includeAll ? 'all' : '';
+    }
+
     function renderStudents() {
       const cf = document.getElementById('stuClassFilter').value || 'all';
+      const sfSel = document.getElementById('stuSubFilter');
+      const prevSf = sfSel ? sfSel.value : 'all';
+      syncStuSubDropdown('stuSubFilter', cf, true, prevSf);
+      const sf = sfSel ? sfSel.value : 'all';
       const q = document.getElementById('stuSearchInput').value.trim().toLowerCase();
-      const list = state.students.filter(s => (cf==='all'||s.classId===cf) && (!q || [s.name, s.roll, s.batch, s.phone].join(' ').toLowerCase().includes(q)));
-      document.getElementById('stuCapacityBadge').textContent = `${state.students.length} / ${state.classes.length*30} Students`;
-      document.getElementById('studentsTableBody').innerHTML = list.length ? list.map(s => `<tr>
-        <td class="p-3 font-bold">${esc(s.roll)}</td>
-        <td class="p-3 font-semibold text-emerald-950">${esc(s.name)}</td>
-        <td class="p-3">${esc(getClassById(s.classId).name)} ${s.batch?`<span class="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-800 text-[10px] font-bold ml-1">${esc(s.batch)}</span>`:''}</td>
-        <td class="p-3 text-xs text-slate-600">${esc(s.group||'General')}</td>
-        <td class="p-3 text-xs">${esc(s.phone||'—')}</td>
-        <td class="p-3 font-semibold text-emerald-800">৳${Number(s.fee||0).toLocaleString()}</td>
-        <td class="p-3 whitespace-nowrap"><button data-action="edit-student" data-id="${s.id}" class="px-2.5 py-1 rounded bg-slate-100 text-xs font-semibold mr-1 cursor-pointer">Edit</button><button data-action="delete-student" data-id="${s.id}" class="px-2.5 py-1 rounded bg-rose-50 text-rose-700 text-xs font-semibold cursor-pointer">Remove</button></td>
-      </tr>`).join('') : `<tr><td colspan="7" class="p-8 text-center text-slate-500">No students found. Click "+ Add Student" to begin.</td></tr>`;
+
+      const classStudents = state.students.filter(s => cf==='all' || s.classId===cf);
+      const list = classStudents
+        .filter(s => (sf==='all' || (s.batch||'').trim()===sf) && (!q || [s.name, s.roll, s.batch, s.group, s.phone].join(' ').toLowerCase().includes(q)))
+        .sort((a,b) => a.classId.localeCompare(b.classId) || String(a.roll).localeCompare(String(b.roll), undefined, {numeric:true}));
+
+      const capLabel = cf==='all'
+        ? `Total: ${state.students.length} / ${state.classes.length*30} Students`
+        : `${getClassById(cf).name}: ${classStudents.length} / 80 Students`;
+      document.getElementById('stuCapacityBadge').textContent = capLabel;
+
+      document.getElementById('studentsTableBody').innerHTML = list.length ? list.map(s => {
+        const clsName = getClassById(s.classId).name;
+        const phone = (s.phone||'').trim();
+        return `<tr class="hover:bg-slate-50/70 transition">
+          <td class="px-4 py-3.5 font-bold text-slate-800">${esc(s.roll)}</td>
+          <td class="px-4 py-3.5 font-bold text-slate-900">${esc(s.name)}</td>
+          <td class="px-4 py-3.5">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 text-[11px] font-bold">${esc(clsName)}</span>
+              ${s.batch?`<span class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold">${esc(s.batch)}</span>`:''}
+              ${s.group?`<span class="px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-600 text-[11px] font-bold">${esc(s.group)}</span>`:''}
+            </div>
+          </td>
+          <td class="px-4 py-3.5 text-xs font-medium text-slate-700 whitespace-nowrap">${phone?`<a href="tel:${esc(phone)}" class="hover:text-emerald-800 hover:underline">${esc(phone)}</a>`:'<span class="text-slate-400">—</span>'}</td>
+          <td class="px-4 py-3.5 text-center">${s.fileMeta?`<button type="button" data-action="view-stu-file" data-id="${s.id}" class="px-2 py-1 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 text-[11px] font-bold cursor-pointer">View</button>`:'<span class="text-xs text-slate-300">—</span>'}</td>
+          <td class="px-4 py-3.5 text-right whitespace-nowrap">
+            <button type="button" data-action="edit-student" data-id="${s.id}" class="text-xs font-bold text-[#0b4f4a] hover:underline mr-3 cursor-pointer">Edit</button>
+            <button type="button" data-action="delete-student" data-id="${s.id}" class="text-xs font-bold text-rose-600 hover:underline cursor-pointer">Remove</button>
+          </td>
+        </tr>`;
+      }).join('') : `<tr><td colspan="6" class="p-8 text-center text-slate-500">No students found. Click "+ Add New Student" to begin.</td></tr>`;
     }
 
         function shiftDateStr(ds, deltaDays) {
@@ -2328,6 +2487,81 @@ function getFilteredAttendanceStudents() {
       return { classes, students, attendance, exams, topicNotes };
     }
 
+    function filterAcademyPayload(payload, opts={}) {
+      const cf = opts.classId || 'all';
+      const bf = opts.batch || 'all';
+      const gf = opts.group || 'all';
+      const incStu = opts.students !== false;
+      const incAtt = opts.attendance !== false;
+      const incEx = opts.exams !== false;
+      const incNotes = opts.notes !== false;
+
+      const classes = (payload.classes || []).filter(c => cf==='all' || c.id===cf);
+      const students = (payload.students || []).filter(s => {
+        if (cf!=='all' && s.classId!==cf) return false;
+        if (bf!=='all' && ((s.batch||s.subFolder||'').trim())!==bf) return false;
+        if (gf!=='all' && ((s.group||'').trim())!==gf) return false;
+        return true;
+      });
+      const allowedStuIds = new Set(students.map(s => s.id));
+      const attendance = {};
+      if (incAtt) {
+        Object.entries(payload.attendance || {}).forEach(([dt, dayMap]) => {
+          if (!dayMap || typeof dayMap !== 'object') return;
+          const filteredDay = {};
+          Object.entries(dayMap).forEach(([sid, rec]) => {
+            if (cf==='all' && bf==='all' && gf==='all') filteredDay[sid] = rec;
+            else if (allowedStuIds.has(sid)) filteredDay[sid] = rec;
+          });
+          if (Object.keys(filteredDay).length) attendance[dt] = filteredDay;
+        });
+      }
+      const exams = incEx ? (payload.exams || []).filter(e => cf==='all' || e.classId===cf).map(e => {
+        if (cf==='all' && bf==='all' && gf==='all') return e;
+        const fm = {};
+        Object.entries(e.marks || {}).forEach(([sid, m]) => { if (allowedStuIds.has(sid)) fm[sid] = m; });
+        return { ...e, marks: fm };
+      }) : [];
+      const topicNotes = incNotes ? (payload.topicNotes || []).filter(n => cf==='all' || !n.classId || n.classId===cf) : [];
+      return { classes, students: incStu ? students : [], attendance, exams, topicNotes };
+    }
+
+    let _activeSyncSource = null;
+    function refreshSyncFilterControls() {
+      const panel = document.getElementById('syncFilterPanel');
+      if (!panel || !_activeSyncSource) { panel?.classList.add('hidden'); return; }
+      panel.classList.remove('hidden');
+      document.getElementById('syncSourceBadge').textContent = _activeSyncSource.label;
+      const p = _activeSyncSource.payload;
+      const cSel = document.getElementById('syncSelClass');
+      const bSel = document.getElementById('syncSelBatch');
+      const gSel = document.getElementById('syncSelGroup');
+      const prevC = cSel.value || 'all', prevB = bSel.value || 'all', prevG = gSel.value || 'all';
+      const classes = p.classes || [];
+      cSel.innerHTML = `<option value="all">All Classes</option>` + classes.map(c => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');
+      cSel.value = classes.some(c => c.id===prevC) ? prevC : 'all';
+
+      const baseStu = (p.students || []).filter(s => cSel.value==='all' || s.classId===cSel.value);
+      const batches = [...new Set(baseStu.map(s => (s.batch||s.subFolder||'').trim()).filter(Boolean))].sort();
+      bSel.innerHTML = `<option value="all">All Sub-folders</option>` + batches.map(b => `<option value="${esc(b)}">${esc(b)}</option>`).join('');
+      bSel.value = batches.includes(prevB) ? prevB : 'all';
+
+      const batchStu = baseStu.filter(s => bSel.value==='all' || (s.batch||s.subFolder||'').trim()===bSel.value);
+      const groups = [...new Set(batchStu.map(s => (s.group||'').trim()).filter(Boolean))].sort();
+      gSel.innerHTML = `<option value="all">All Groups</option>` + groups.map(g => `<option value="${esc(g)}">${esc(g)}</option>`).join('');
+      gSel.value = groups.includes(prevG) ? prevG : 'all';
+
+      const preview = filterAcademyPayload(p, {
+        classId: cSel.value, batch: bSel.value, group: gSel.value,
+        students: document.getElementById('syncChkStudents').checked,
+        attendance: document.getElementById('syncChkAtt').checked,
+        exams: document.getElementById('syncChkExams').checked,
+        notes: document.getElementById('syncChkNotes').checked
+      });
+      document.getElementById('syncMatchPreview').textContent =
+        `Match: ${preview.students.length} students • ${Object.keys(preview.attendance).length} att. days • ${preview.exams.length} exams • ${preview.topicNotes.length} notes`;
+    }
+
     function mergeFromAcademyPayload(payload) {
       const stats = { classes:0, students:0, attDays:0, exams:0, notes:0 };
       const classIdMap = {};
@@ -2440,18 +2674,16 @@ function getFilteredAttendanceStudents() {
             <div class="text-xs font-bold text-slate-900 truncate">Detected: ${esc(item.key)}</div>
             <div class="text-[11px] text-slate-500">${item.payload.students.length} students • ${Object.keys(item.payload.attendance).length} att. days • ${item.payload.exams.length} exams • ${item.payload.topicNotes.length} notes</div>
           </div>
-          <button type="button" data-sync-pull-idx="${idx}" class="px-3 py-1.5 rounded-lg bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-bold cursor-pointer">Pull & Merge</button>
+          <button type="button" data-sync-pull-idx="${idx}" class="px-3 py-1.5 rounded-lg bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-bold cursor-pointer">Select & Sync</button>
         </div>`).join('');
       window._detectedSyncSources = found;
       box.querySelectorAll('[data-sync-pull-idx]').forEach(btn => {
         btn.addEventListener('click', () => {
           const src = window._detectedSyncSources?.[Number(btn.dataset.syncPullIdx)];
           if (!src) return;
-          const st = mergeFromAcademyPayload(src.payload);
-          const ban = document.getElementById('syncResultBanner');
-          ban.textContent = `Synced successfully! +${st.classes} classes, +${st.students} students, ${st.attDays} attendance days, +${st.exams} exams, +${st.notes} notes merged (Fees/Courses skipped).`;
-          ban.classList.remove('hidden');
-          showToast("Synced with Ayan's Academy!");
+          _activeSyncSource = { label: `Local: ${src.key}`, payload: src.payload };
+          refreshSyncFilterControls();
+          document.getElementById('syncFilterPanel').scrollIntoView({ behavior:'smooth', block:'nearest' });
         });
       });
     }
@@ -2646,6 +2878,7 @@ function getFilteredAttendanceStudents() {
     }
 
     function openSyncHubModal() {
+      _activeSyncSource = null; document.getElementById('syncFilterPanel')?.classList.add('hidden');
       document.getElementById('syncResultBanner').classList.add('hidden');
       scanLocalStorageForAcademy();
       openModal('syncHubModal');
@@ -2842,6 +3075,26 @@ function getFilteredAttendanceStudents() {
       });
       document.getElementById('btnOpenSyncHub').addEventListener('click', openSyncHubModal);
       document.getElementById('btnScanLocalSync').addEventListener('click', scanLocalStorageForAcademy);
+      ['syncSelClass','syncSelBatch','syncSelGroup','syncChkStudents','syncChkAtt','syncChkExams','syncChkNotes'].forEach(id => {
+        document.getElementById(id)?.addEventListener('change', refreshSyncFilterControls);
+      });
+      document.getElementById('btnPullSelectedSync')?.addEventListener('click', () => {
+        if (!_activeSyncSource) return showToast('Select a sync source or JSON file first.');
+        const filtered = filterAcademyPayload(_activeSyncSource.payload, {
+          classId: document.getElementById('syncSelClass').value,
+          batch: document.getElementById('syncSelBatch').value,
+          group: document.getElementById('syncSelGroup').value,
+          students: document.getElementById('syncChkStudents').checked,
+          attendance: document.getElementById('syncChkAtt').checked,
+          exams: document.getElementById('syncChkExams').checked,
+          notes: document.getElementById('syncChkNotes').checked
+        });
+        const st = mergeFromAcademyPayload(filtered);
+        const ban = document.getElementById('syncResultBanner');
+        ban.textContent = `Synced selected group! +${st.classes} classes, +${st.students} students, ${st.attDays} attendance days, +${st.exams} exams, +${st.notes} notes merged (Fees/Courses skipped).`;
+        ban.classList.remove('hidden');
+        showToast('Selected group synced!');
+      });
       document.getElementById('btnExportSyncJson').addEventListener('click', () => {
         const pack = {
           app: "Shafiq's English Tracker Sync Pack",
@@ -2866,11 +3119,10 @@ function getFilteredAttendanceStudents() {
           const raw = JSON.parse(await f.text());
           const payload = extractSyncPayload(raw);
           if (!payload) return showToast('No compatible data found in JSON.');
-          const st = mergeFromAcademyPayload(payload);
-          const ban = document.getElementById('syncResultBanner');
-          ban.textContent = `Imported & merged! +${st.classes} classes, +${st.students} students, ${st.attDays} attendance days, +${st.exams} exams, +${st.notes} notes (Fees/Courses skipped).`;
-          ban.classList.remove('hidden');
-          showToast('Data merged from JSON!');
+          _activeSyncSource = { label: `File: ${f.name}`, payload };
+          document.getElementById('syncResultBanner').classList.add('hidden');
+          refreshSyncFilterControls();
+          showToast('Loaded! Choose Class / Sub-folder / Group & click Pull & Merge Selected.');
         } catch (err) { showToast('Invalid JSON file.'); }
         e.target.value = '';
       });
@@ -2956,20 +3208,91 @@ function getFilteredAttendanceStudents() {
       // Students
       document.getElementById('stuClassFilter').addEventListener('change', renderStudents);
       document.getElementById('stuSearchInput').addEventListener('input', renderStudents);
-      document.getElementById('btnAddStudentModal').addEventListener('click', () => {
-        currentEditStudentId = null; syncAllDropdowns();
-        document.getElementById('stuModalTitle').textContent = 'Add Student';
-        ['stuName','stuBatch','stuRoll','stuGroup','stuPhone'].forEach(id=>document.getElementById(id).value='');
-        document.getElementById('stuFee').value = '1000'; openModal('studentModal');
+      let _stuPendingFile = null;
+      function setStuModalTab(mode) {
+        const isBulk = mode === 'bulk';
+        document.getElementById('stuSinglePane').classList.toggle('hidden', isBulk);
+        document.getElementById('stuBulkPane').classList.toggle('hidden', !isBulk);
+        document.getElementById('btnSaveStudent').classList.toggle('hidden', isBulk);
+        document.getElementById('btnSaveBulkStudents').classList.toggle('hidden', !isBulk);
+        document.getElementById('stuTabSingle').className = 'py-2 rounded-lg text-xs font-bold cursor-pointer ' + (!isBulk?'bg-white text-[#0b4f4a] shadow-xs':'text-slate-600');
+        document.getElementById('stuTabBulk').className = 'py-2 rounded-lg text-xs font-bold cursor-pointer ' + (isBulk?'bg-white text-[#0b4f4a] shadow-xs':'text-slate-600');
+      }
+      document.getElementById('stuTabSingle').addEventListener('click', () => setStuModalTab('single'));
+      document.getElementById('stuTabBulk').addEventListener('click', () => setStuModalTab('bulk'));
+      document.getElementById('stuClass').addEventListener('change', e => syncStuSubDropdown('stuBatch', e.target.value, false, ''));
+      document.getElementById('stuBulkClass').addEventListener('change', e => syncStuSubDropdown('stuBulkBatch', e.target.value, false, ''));
+      document.getElementById('stuSubFilter').addEventListener('change', renderStudents);
+      document.getElementById('btnStuManageSubFolders').addEventListener('click', openManageSubFoldersModal);
+      document.getElementById('stuFileInput').addEventListener('change', e => {
+        const f = e.target.files?.[0]; _stuPendingFile = f || null;
+        document.getElementById('stuFileInfo').textContent = f ? `${f.name} (${Math.max(1,Math.round(f.size/1024))} KB)` : 'No file chosen';
+        document.getElementById('btnStuViewFile').classList.toggle('hidden', !f);
       });
-      document.getElementById('btnSaveStudent').addEventListener('click', () => {
+      document.getElementById('btnStuViewFile').addEventListener('click', async () => {
+        if (_stuPendingFile) {
+          const data = await _stuPendingFile.arrayBuffer();
+          await openPlanRecordInViewer({ isText:false, name:_stuPendingFile.name, type:_stuPendingFile.type||'application/pdf', data });
+        } else if (currentEditStudentId) {
+          await openPlanRecordInViewer(await idbGet('stu_' + currentEditStudentId));
+        }
+      });
+      document.getElementById('stuBulkFileInput').addEventListener('change', async e => {
+        const f = e.target.files?.[0]; if (!f) return;
+        document.getElementById('stuBulkTextarea').value = await f.text();
+      });
+      document.getElementById('btnSaveBulkStudents').addEventListener('click', () => {
+        const cls = document.getElementById('stuBulkClass').value || state.classes[0]?.id;
+        const batch = document.getElementById('stuBulkBatch').value || '';
+        const lines = document.getElementById('stuBulkTextarea').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+        let added = 0;
+        lines.forEach(line => {
+          const parts = line.split(',').map(x=>x.trim());
+          const name = parts[0]; if (!name) return;
+          const roll = parts[1] || String(state.students.filter(s=>s.classId===cls).length + 1);
+          const phone = parts[2] || '';
+          const group = parts[3] || '';
+          state.students.push({ id:makeId('s'), name, classId:cls, batch, roll, group, phone, fee:0 });
+          added++;
+        });
+        saveState(); closeModal('studentModal'); renderAll(); showToast(`Added ${added} students!`);
+      });
+      document.getElementById('btnAddStudentModal').addEventListener('click', () => {
+        currentEditStudentId = null; _stuPendingFile = null; syncAllDropdowns();
+        populateClassSelect('stuBulkClass', false);
+        const cf = document.getElementById('stuClassFilter')?.value;
+        const defCls = (cf && cf !== 'all') ? cf : (state.classes[0]?.id || '');
+        document.getElementById('stuClass').value = defCls;
+        document.getElementById('stuBulkClass').value = defCls;
+        syncStuSubDropdown('stuBatch', defCls, false, document.getElementById('stuSubFilter')?.value==='all'?'':document.getElementById('stuSubFilter')?.value);
+        syncStuSubDropdown('stuBulkBatch', defCls, false, '');
+        document.getElementById('stuModalTitle').textContent = 'Add New Student';
+        ['stuName','stuPhone'].forEach(id=>document.getElementById(id).value='');
+        document.getElementById('stuRoll').value = String(state.students.filter(s=>s.classId===defCls).length + 1);
+        document.getElementById('stuGroup').value = '';
+        document.getElementById('stuFee').value = '0';
+        document.getElementById('stuFileInput').value = '';
+        document.getElementById('stuFileInfo').textContent = 'No file chosen';
+        document.getElementById('btnStuViewFile').classList.add('hidden');
+        setStuModalTab('single');
+        openModal('studentModal');
+      });
+      document.getElementById('btnSaveStudent').addEventListener('click', async () => {
         const name = document.getElementById('stuName').value.trim();
         const roll = document.getElementById('stuRoll').value.trim();
         if (!name || !roll) return showToast('Name and Roll are required.');
-        const data = { name, classId:document.getElementById('stuClass').value, batch:document.getElementById('stuBatch').value.trim(), roll, group:document.getElementById('stuGroup').value.trim()||'General', fee:Number(document.getElementById('stuFee').value)||0, phone:document.getElementById('stuPhone').value.trim() };
-        if (currentEditStudentId) { const s=state.students.find(x=>x.id===currentEditStudentId); if(s) Object.assign(s,data); showToast('Student updated!'); }
-        else { state.students.push({ id:makeId('s'), ...data }); showToast('Student added!'); }
-        saveState(); closeModal('studentModal'); renderAll();
+        const data = { name, classId:document.getElementById('stuClass').value, batch:(document.getElementById('stuBatch').value||'').trim(), roll, group:(document.getElementById('stuGroup').value||'').trim(), fee:0, phone:document.getElementById('stuPhone').value.trim() };
+        let targetObj = null;
+        if (currentEditStudentId) { targetObj=state.students.find(x=>x.id===currentEditStudentId); if(targetObj) Object.assign(targetObj,data); }
+        else { targetObj={ id:makeId('s'), ...data }; state.students.push(targetObj); }
+        if (targetObj && _stuPendingFile) {
+          if (_stuPendingFile.size > 15*1024*1024) return showToast('Max 15 MB.');
+          const buf = await _stuPendingFile.arrayBuffer();
+          await idbPut('stu_' + targetObj.id, { isText:false, name:_stuPendingFile.name, type:_stuPendingFile.type||'application/pdf', data:buf });
+          targetObj.fileMeta = { name:_stuPendingFile.name, size:_stuPendingFile.size };
+          _stuPendingFile = null;
+        }
+        saveState(); closeModal('studentModal'); renderAll(); showToast('Student saved!');
       });
       document.getElementById('btnImportStudentsCsv').addEventListener('click', () => document.getElementById('csvStudentInput').click());
       document.getElementById('csvStudentInput').addEventListener('change', e => {
@@ -3355,7 +3678,23 @@ function getFilteredAttendanceStudents() {
         }
         else if (action==='delete-plan') { askConfirm('Delete Plan','Remove attached lesson plan?',async()=>{ try{await idbDel(id);}catch{} const l=state.lessons.find(x=>x.id===id); if(l)l.planMeta=null; saveState(); renderAll(); }); }
         else if (action==='add-student') document.getElementById('btnAddStudentModal').click();
-        else if (action==='edit-student') { const s=state.students.find(x=>x.id===id); if(!s)return; currentEditStudentId=id; syncAllDropdowns(); document.getElementById('stuModalTitle').textContent='Edit Student'; document.getElementById('stuName').value=s.name; document.getElementById('stuClass').value=s.classId; document.getElementById('stuBatch').value=s.batch||''; document.getElementById('stuRoll').value=s.roll; document.getElementById('stuGroup').value=s.group||''; document.getElementById('stuFee').value=s.fee; document.getElementById('stuPhone').value=s.phone||''; openModal('studentModal'); }
+        else if (action==='view-stu-file') { const rec = await idbGet('stu_' + id); await openPlanRecordInViewer(rec); }
+        else if (action==='edit-student') {
+          const s=state.students.find(x=>x.id===id); if(!s)return;
+          currentEditStudentId=id; _stuPendingFile=null; syncAllDropdowns();
+          document.getElementById('stuModalTitle').textContent='Edit Student';
+          document.getElementById('stuName').value=s.name;
+          document.getElementById('stuClass').value=s.classId;
+          syncStuSubDropdown('stuBatch', s.classId, false, s.batch||'');
+          document.getElementById('stuRoll').value=s.roll;
+          document.getElementById('stuGroup').value=s.group||'';
+          document.getElementById('stuFee').value=0;
+          document.getElementById('stuPhone').value=s.phone||'';
+          document.getElementById('stuFileInfo').textContent = s.fileMeta ? `Attached: ${s.fileMeta.name}` : 'No file chosen';
+          document.getElementById('btnStuViewFile').classList.toggle('hidden', !s.fileMeta);
+          setStuModalTab('single');
+          openModal('studentModal');
+        }
         else if (action==='delete-student') askConfirm('Remove Student','Remove this student?',()=>{ state.students=state.students.filter(x=>x.id!==id); saveState(); renderAll(); });
         else if (action==='att-mark') { const dt=document.getElementById('attDateInput').value||todayStr(); state.attendance[dt]||={}; state.attendance[dt][id]={...(state.attendance[dt][id]||{}),status:el.dataset.status}; saveState(); renderAll(); }
         else if (action==='att-hw') { const dt=document.getElementById('attDateInput').value||todayStr(); state.attendance[dt]||={}; const cur=state.attendance[dt][id]||{}; state.attendance[dt][id]={...cur,hw:!cur.hw}; saveState(); renderAttendance(); }

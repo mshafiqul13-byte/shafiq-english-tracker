@@ -1,4 +1,4 @@
-const CACHE_NAME = 'shafiq-english-tracker-v1-sv14';
+const CACHE_NAME = 'shafiq-english-tracker-v1-sv15';
 const APP_ASSETS = [
   './',
   './index.html',

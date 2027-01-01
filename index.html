@@ -1130,18 +1130,49 @@
             <h4 class="text-xs font-extrabold text-amber-950 uppercase tracking-wide">3. Select Class / Sub-folder / Group to Sync</h4>
             <span id="syncSourceBadge" class="px-2 py-0.5 rounded-full bg-white border border-amber-200 text-[10px] font-bold text-amber-900"></span>
           </div>
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
-            <div>
-              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Class</label>
-              <select id="syncSelClass" class="w-full rounded-xl border border-slate-200 bg-white px-2.5 py-2 font-semibold cursor-pointer"><option value="all">All Classes</option></select>
+          <div class="space-y-3 text-xs">
+            <div class="rounded-xl bg-white border border-amber-200 p-3 space-y-2">
+              <div class="text-[11px] font-extrabold text-amber-900 uppercase tracking-wide">FROM (Source App: Ayan's Academy / JSON)</div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <div>
+                  <label class="block text-[10px] font-semibold text-slate-500 mb-1">From Class</label>
+                  <select id="syncSelClass" class="w-full rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 font-semibold cursor-pointer"><option value="all">All Classes</option></select>
+                </div>
+                <div>
+                  <label class="block text-[10px] font-semibold text-slate-500 mb-1">From Sub-folder</label>
+                  <select id="syncSelBatch" class="w-full rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 font-semibold cursor-pointer"><option value="all">All Sub-folders</option></select>
+                </div>
+                <div>
+                  <label class="block text-[10px] font-semibold text-slate-500 mb-1">From Group</label>
+                  <select id="syncSelGroup" class="w-full rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 font-semibold cursor-pointer"><option value="all">All Groups</option></select>
+                </div>
+              </div>
             </div>
-            <div>
-              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Sub-folder / Batch</label>
-              <select id="syncSelBatch" class="w-full rounded-xl border border-slate-200 bg-white px-2.5 py-2 font-semibold cursor-pointer"><option value="all">All Sub-folders</option></select>
-            </div>
-            <div>
-              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Group</label>
-              <select id="syncSelGroup" class="w-full rounded-xl border border-slate-200 bg-white px-2.5 py-2 font-semibold cursor-pointer"><option value="all">All Groups</option></select>
+
+            <div class="text-center text-xs font-extrabold text-emerald-800">⬇ Sync Into ⬇</div>
+
+            <div class="rounded-xl bg-emerald-50/70 border border-emerald-200 p-3 space-y-2">
+              <div class="text-[11px] font-extrabold text-emerald-950 uppercase tracking-wide">TO (Destination: Shafiq's English Tracker)</div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <div>
+                  <label class="block text-[10px] font-semibold text-slate-600 mb-1">To Class</label>
+                  <select id="syncDestClass" class="w-full rounded-lg border border-emerald-200 bg-white px-2.5 py-1.5 font-semibold cursor-pointer"><option value="same">Same as Source</option></select>
+                </div>
+                <div>
+                  <label class="block text-[10px] font-semibold text-slate-600 mb-1">To Sub-folder</label>
+                  <select id="syncDestBatch" class="w-full rounded-lg border border-emerald-200 bg-white px-2.5 py-1.5 font-semibold cursor-pointer"><option value="same">Same as Source</option></select>
+                </div>
+                <div>
+                  <label class="block text-[10px] font-semibold text-slate-600 mb-1">To Group</label>
+                  <select id="syncDestGroup" class="w-full rounded-lg border border-emerald-200 bg-white px-2.5 py-1.5 font-semibold cursor-pointer">
+                    <option value="same">Same as Source</option>
+                    <option value="">General / None</option>
+                    <option value="Science">Science</option>
+                    <option value="Humanities">Humanities</option>
+                    <option value="Business Studies">Business Studies</option>
+                  </select>
+                </div>
+              </div>
             </div>
           </div>
           <div class="flex flex-wrap gap-3 text-xs font-semibold text-slate-700 pt-1">
@@ -1152,7 +1183,7 @@
           </div>
           <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-amber-200/70">
             <span id="syncMatchPreview" class="text-xs font-bold text-emerald-900"></span>
-            <button id="btnPullSelectedSync" type="button" class="px-4 py-2 rounded-xl bg-[#0b4f4a] hover:bg-[#083e3a] text-white text-xs font-bold cursor-pointer">⇄ Pull & Merge Selected</button>
+            <button id="btnPullSelectedSync" type="button" class="px-4 py-2 rounded-xl bg-[#0b4f4a] hover:bg-[#083e3a] text-white text-xs font-bold cursor-pointer">⇄ Sync Now (From → To)</button>
           </div>
         </div>
         <div id="syncResultBanner" class="hidden rounded-xl p-3 bg-emerald-100 border border-emerald-300 text-emerald-950 text-xs font-semibold"></div>
@@ -2558,6 +2589,22 @@ function getFilteredAttendanceStudents() {
         exams: document.getElementById('syncChkExams').checked,
         notes: document.getElementById('syncChkNotes').checked
       });
+      const dCSel = document.getElementById('syncDestClass');
+      const dBSel = document.getElementById('syncDestBatch');
+      if (dCSel) {
+        const prevDC = dCSel.value || 'same';
+        dCSel.innerHTML = `<option value="same">Same as Source</option>` + state.classes.map(c => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');
+        dCSel.value = (prevDC==='same' || state.classes.some(c=>c.id===prevDC)) ? prevDC : 'same';
+      }
+      if (dBSel) {
+        const prevDB = dBSel.value || 'same';
+        const targetCid = dCSel?.value || 'same';
+        const targetBatches = targetCid==='same'
+          ? [...new Set([...Object.values(state.subFolders||{}).flat(), ...state.students.map(s=>(s.batch||'').trim())].filter(Boolean))].sort()
+          : getClassSubFolders(targetCid);
+        dBSel.innerHTML = `<option value="same">Same as Source</option><option value="">None (Main)</option>` + targetBatches.map(b => `<option value="${esc(b)}">${esc(b)}</option>`).join('');
+        dBSel.value = (prevDB==='same' || prevDB==='' || targetBatches.includes(prevDB)) ? prevDB : 'same';
+      }
       document.getElementById('syncMatchPreview').textContent =
         `Match: ${preview.students.length} students • ${Object.keys(preview.attendance).length} att. days • ${preview.exams.length} exams • ${preview.topicNotes.length} notes`;
     }
@@ -3075,7 +3122,7 @@ function getFilteredAttendanceStudents() {
       });
       document.getElementById('btnOpenSyncHub').addEventListener('click', openSyncHubModal);
       document.getElementById('btnScanLocalSync').addEventListener('click', scanLocalStorageForAcademy);
-      ['syncSelClass','syncSelBatch','syncSelGroup','syncChkStudents','syncChkAtt','syncChkExams','syncChkNotes'].forEach(id => {
+      ['syncSelClass','syncSelBatch','syncSelGroup','syncDestClass','syncChkStudents','syncChkAtt','syncChkExams','syncChkNotes'].forEach(id => {
         document.getElementById(id)?.addEventListener('change', refreshSyncFilterControls);
       });
       document.getElementById('btnPullSelectedSync')?.addEventListener('click', () => {
@@ -3089,9 +3136,31 @@ function getFilteredAttendanceStudents() {
           exams: document.getElementById('syncChkExams').checked,
           notes: document.getElementById('syncChkNotes').checked
         });
-        const st = mergeFromAcademyPayload(filtered);
+        const dCls = document.getElementById('syncDestClass')?.value || 'same';
+        const dBatch = document.getElementById('syncDestBatch')?.value ?? 'same';
+        const dGroup = document.getElementById('syncDestGroup')?.value ?? 'same';
+        const mappedFiltered = {
+          classes: dCls==='same' ? filtered.classes : [],
+          students: filtered.students.map(s => ({
+            ...s,
+            classId: dCls!=='same' ? dCls : s.classId,
+            batch: dBatch!=='same' ? dBatch : (s.batch||s.subFolder||''),
+            group: dGroup!=='same' ? dGroup : (s.group||'')
+          })),
+          attendance: filtered.attendance,
+          exams: filtered.exams.map(e => ({ ...e, classId: dCls!=='same' ? dCls : e.classId })),
+          topicNotes: filtered.topicNotes.map(n => ({ ...n, classId: dCls!=='same' ? dCls : n.classId }))
+        };
+        if (dCls!=='same' && dBatch!=='same' && dBatch) {
+          state.subFolders ||= {};
+          const curArr = getClassSubFolders(dCls);
+          if (!curArr.includes(dBatch)) curArr.push(dBatch);
+          state.subFolders[dCls] = curArr;
+        }
+        const st = mergeFromAcademyPayload(mappedFiltered);
         const ban = document.getElementById('syncResultBanner');
-        ban.textContent = `Synced selected group! +${st.classes} classes, +${st.students} students, ${st.attDays} attendance days, +${st.exams} exams, +${st.notes} notes merged (Fees/Courses skipped).`;
+        const toLabel = `${dCls==='same'?'Source Class':getClassById(dCls).name}${dBatch!=='same' && dBatch ? ' / '+dBatch : ''}${dGroup!=='same' && dGroup ? ' / '+dGroup : ''}`;
+        ban.textContent = `Synced into ${toLabel}! +${st.students} students, ${st.attDays} attendance days, +${st.exams} exams, +${st.notes} notes merged (Fees/Courses skipped).`;
         ban.classList.remove('hidden');
         showToast('Selected group synced!');
       });

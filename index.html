@@ -118,6 +118,7 @@
         <div class="lg:col-span-4 flex flex-wrap gap-2 justify-center lg:justify-start order-2 lg:order-1">
           <button id="btnQuickAdd" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-emerald-500/90 hover:bg-emerald-500 text-white shadow-sm transition cursor-pointer">+ Add Lesson</button>
           <button id="btnOpenPortal" class="glass-btn inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold cursor-pointer">Student Portal</button>
+          <button id="btnOpenSyncHub" type="button" class="glass-btn inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold cursor-pointer">⇄ Sync</button>
           <button id="btnHeaderCustomize" class="glass-btn inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium cursor-pointer">Customize</button>
           <button id="btnChangeLogo" class="glass-btn inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium cursor-pointer">Change Logo</button>
           <button id="btnGenerateMonth" class="glass-btn inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium cursor-pointer">Generate Month</button>
@@ -246,14 +247,14 @@
           <div id="kpiAttSub" class="text-[11px] text-slate-500 mt-0.5"></div>
         </div>
         <div class="soft-card rounded-2xl p-4 border-l-4 border-l-amber-500">
-          <div class="text-xs font-semibold text-slate-500">COLLECTED FEES (MONTH)</div>
-          <div id="kpiFeesCollected" class="text-2xl font-extrabold text-emerald-900 mt-1">৳0</div>
-          <div id="kpiFeesPaidSub" class="text-[11px] text-slate-500 mt-0.5"></div>
+          <div class="text-xs font-semibold text-slate-500">LESSON PLANS ATTACHED</div>
+          <div id="kpiPlansCount" class="text-2xl font-extrabold text-emerald-900 mt-1">0</div>
+          <div id="kpiPlansSub" class="text-[11px] text-slate-500 mt-0.5"></div>
         </div>
         <div class="soft-card rounded-2xl p-4 border-l-4 border-l-rose-500">
-          <div class="text-xs font-semibold text-slate-500">PENDING DUES (MONTH)</div>
-          <div id="kpiFeesDue" class="text-2xl font-extrabold text-rose-700 mt-1">৳0</div>
-          <div id="kpiFeesDueSub" class="text-[11px] text-slate-500 mt-0.5"></div>
+          <div class="text-xs font-semibold text-slate-500">MISSED CLASSES (MONTH)</div>
+          <div id="kpiMissedCount" class="text-2xl font-extrabold text-rose-700 mt-1">0</div>
+          <div id="kpiMissedSub" class="text-[11px] text-slate-500 mt-0.5"></div>
         </div>
       </div>
 
@@ -465,14 +466,29 @@
           </div>
 
           <div class="flex flex-col gap-2 shrink-0">
-            <div class="flex flex-wrap gap-2">
-              <button id="btnAttAllPresent" type="button" class="px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold cursor-pointer">Mark All Present</button>
-              <button id="btnAttAllAbsent" type="button" class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold cursor-pointer">Mark All Absent</button>
-              <button id="btnAttOffDay" type="button" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-xs font-bold cursor-pointer">Off Day</button>
+            <div class="flex flex-wrap gap-1.5">
+              <button id="btnAttAllPresent" type="button" class="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold cursor-pointer">Mark All Present</button>
+              <button id="btnAttAllAbsent" type="button" class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold cursor-pointer">Mark All Absent</button>
+              <button id="btnAttOffDay" type="button" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-xs font-bold cursor-pointer">Off Day</button>
+              <button id="btnAttHwAllYes" type="button" class="px-2.5 py-1.5 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 text-xs font-bold cursor-pointer">HW: All Yes</button>
+              <button id="btnAttHwAllNo" type="button" class="px-2.5 py-1.5 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-600 border border-slate-200 text-xs font-bold cursor-pointer">HW: All No</button>
             </div>
-            <div class="flex flex-wrap gap-2">
-              <button id="btnAttSaveNow" type="button" class="px-4 py-2 rounded-xl bg-[#0b4f4a] hover:bg-[#083e3a] text-white text-xs font-bold shadow-xs cursor-pointer">Save Attendance</button>
-              <button id="btnExportAttCsv" type="button" class="px-4 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-bold cursor-pointer">Export CSV</button>
+            <div class="flex flex-wrap gap-1.5 items-center">
+              <button id="btnAttSaveNow" type="button" class="px-3.5 py-1.5 rounded-xl bg-[#0b4f4a] hover:bg-[#083e3a] text-white text-xs font-bold shadow-xs cursor-pointer">Save Attendance</button>
+              <button id="btnExportAttCsv" type="button" class="px-3 py-1.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-bold cursor-pointer">Export CSV</button>
+              <select id="attPdfTitleMode" class="text-[11px] font-semibold bg-white border border-slate-200 rounded-xl px-2 py-1.5 cursor-pointer">
+                <option value="with">PDF: With App Name</option>
+                <option value="without">PDF: Without Name</option>
+              </select>
+              <button id="btnAttExportPdf" type="button" class="px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-500 text-amber-950 text-xs font-bold cursor-pointer">Export PDF</button>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
+              <span class="font-semibold text-slate-500">Day Status:</span>
+              <button id="btnAttDayWorking" type="button" class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-900 font-bold cursor-pointer">Working</button>
+              <button id="btnAttDayOffToggle" type="button" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 font-semibold cursor-pointer">Off Day</button>
+              <span class="text-slate-300">|</span>
+              <button id="btnAttDayCompleted" type="button" class="px-2.5 py-1 rounded-lg bg-teal-50 text-teal-800 border border-teal-200 font-semibold cursor-pointer">Completed</button>
+              <button id="btnAttDayMissed" type="button" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 font-semibold cursor-pointer">Missed</button>
             </div>
           </div>
         </div>
@@ -509,27 +525,107 @@
 
     <!-- ============ 7. RESULTS & EXAMS ============ -->
     <section id="view-results" class="hidden space-y-4">
-      <div class="soft-card rounded-2xl p-4 no-print space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <div class="inline-flex rounded-xl bg-slate-100 p-1">
-            <button id="resTabSingle" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-emerald-900 shadow-xs cursor-pointer">Single Exam</button>
-            <button id="resTabMonthly" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 cursor-pointer">Monthly Result</button>
-            <button id="resTabCombined" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 cursor-pointer">Exam + Attendance</button>
+      <div class="soft-card rounded-2xl p-4 sm:p-5 no-print space-y-3 bg-white border border-slate-200/80 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-100">
+          <div class="inline-flex flex-wrap rounded-xl bg-slate-100 p-1 gap-0.5">
+            <button id="resTabSingle" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white text-emerald-900 shadow-xs cursor-pointer">Single Exam Sheet</button>
+            <button id="resTabMonthly" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 cursor-pointer">Monthly Result</button>
+            <button id="resTabCombined" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 cursor-pointer">Exam + Attendance</button>
+            <button id="resTabMarksheet" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 cursor-pointer">Marksheet & Certificate</button>
+            <button id="resTabArchive" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 cursor-pointer">Result Archive</button>
           </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <select id="resClassFilter" class="text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 cursor-pointer"></select>
-            <select id="resExamSelect" class="text-xs sm:text-sm bg-amber-50 border border-amber-200 rounded-xl px-3 py-1.5 font-semibold text-amber-950 cursor-pointer"></select>
-            <button id="btnNewExamModal" class="px-3 py-1.5 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-semibold cursor-pointer">+ New Exam</button>
-            <button id="btnDeleteExam" class="px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold cursor-pointer">Delete Exam</button>
+          <div id="resActionBtnsWrap" class="flex flex-wrap gap-1.5">
+            <button id="btnNewExamModal" type="button" class="px-3 py-1.5 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-bold cursor-pointer">+ New Exam</button>
+            <button id="btnDeleteExam" type="button" class="px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold cursor-pointer">Delete Exam</button>
+            <button id="btnResSaveNow" type="button" class="px-3 py-1.5 rounded-xl bg-[#0b4f4a] hover:bg-[#083e3a] text-white text-xs font-bold cursor-pointer">Save Marks</button>
+            <button id="btnResExportCsv" type="button" class="px-3 py-1.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-bold cursor-pointer">Export CSV</button>
+            <button id="btnResPrint" type="button" onclick="window.print()" class="px-3 py-1.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-bold cursor-pointer">Print Sheet</button>
           </div>
+        </div>
+        <div id="resFilterGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <div><label class="block text-[11px] font-semibold text-slate-500 mb-1">Class</label><select id="resClassFilter" class="w-full text-xs bg-white border border-slate-200 rounded-xl px-3 py-2 cursor-pointer"></select></div>
+          <div><label class="block text-[11px] font-semibold text-slate-500 mb-1">Sub-folder / Batch</label><select id="resBatchFilter" class="w-full text-xs bg-white border border-slate-200 rounded-xl px-3 py-2 cursor-pointer"><option value="all">All Batches</option></select></div>
+          <div><label class="block text-[11px] font-semibold text-slate-500 mb-1">Group</label><select id="resGroupFilter" class="w-full text-xs bg-white border border-slate-200 rounded-xl px-3 py-2 cursor-pointer"><option value="all">All Groups</option></select></div>
+          <div><label class="block text-[11px] font-semibold text-slate-500 mb-1">Select Exam</label><select id="resExamSelect" class="w-full text-xs bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 font-semibold text-amber-950 cursor-pointer"></select></div>
         </div>
         <div id="resBonusRow" class="hidden flex items-center gap-2 pt-2 border-t border-slate-100 text-xs">
           <label class="font-semibold text-slate-600">Attendance Bonus Marks (Optional):</label>
           <input id="resAttBonusInput" type="number" min="0" max="20" value="5" class="w-20 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 font-semibold" />
         </div>
+        <div id="resSummaryBar" class="flex flex-wrap gap-2 text-[11px] font-bold pt-1"></div>
       </div>
 
-      <div id="resSheetContainer" class="soft-card rounded-2xl overflow-hidden"></div>
+      <div id="resSheetContainer" class="soft-card rounded-2xl overflow-hidden bg-white border border-slate-200/80 shadow-sm"></div>
+
+      <!-- Marksheet & Certificate Generator Panel -->
+      <div id="resMarksheetPanel" class="hidden space-y-4">
+        <div class="soft-card rounded-2xl p-4 sm:p-5 bg-white border border-slate-200/80 space-y-4 no-print">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-sm sm:text-base font-extrabold text-emerald-950">Marksheet & Certificate Generator</h3>
+            <div class="flex gap-1.5">
+              <button id="btnMsModeMarksheet" type="button" class="px-3 py-1.5 rounded-lg bg-emerald-800 text-white text-xs font-bold cursor-pointer">Preview Marksheet</button>
+              <button id="btnMsModeCert" type="button" class="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 text-xs font-bold cursor-pointer">Preview Certificate</button>
+              <button type="button" onclick="window.print()" class="px-3 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-500 text-amber-950 text-xs font-bold cursor-pointer">Print / Save PDF</button>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
+            <div><label class="block text-[11px] font-semibold text-slate-500 mb-1">Quick Fill Student</label><select id="msStudentSelect" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5"><option value="">-- Custom Entry --</option></select></div>
+            <div><label class="block text-[11px] font-semibold text-slate-500 mb-1">Student Name</label><input id="msName" type="text" placeholder="Student Name" class="w-full rounded-xl border border-slate-200 bg-white px-2.5 py-1.5" /></div>
+            <div><label class="block text-[11px] font-semibold text-slate-500 mb-1">Roll No.</label><input id="msRoll" type="text" placeholder="1" class="w-full rounded-xl border border-slate-200 bg-white px-2.5 py-1.5" /></div>
+            <div><label class="block text-[11px] font-semibold text-slate-500 mb-1">Class / Batch Label</label><input id="msClassLbl" type="text" placeholder="Class 10 (SSC)" class="w-full rounded-xl border border-slate-200 bg-white px-2.5 py-1.5" /></div>
+            <div><label class="block text-[11px] font-semibold text-slate-500 mb-1">Exam / Assessment</label><input id="msExamTitle" type="text" value="Annual Assessment 2027" class="w-full rounded-xl border border-slate-200 bg-white px-2.5 py-1.5" /></div>
+            <div><label class="block text-[11px] font-semibold text-slate-500 mb-1">Merit / Position</label><input id="msMerit" type="text" placeholder="1st" class="w-full rounded-xl border border-slate-200 bg-white px-2.5 py-1.5" /></div>
+            <div><label class="block text-[11px] font-semibold text-slate-500 mb-1">Issue Date</label><input id="msIssueDate" type="date" class="w-full rounded-xl border border-slate-200 bg-white px-2.5 py-1.5" /></div>
+            <div><label class="block text-[11px] font-semibold text-slate-500 mb-1">Signatory Title</label><input id="msSignatory" type="text" value="Assistant Teacher (English)" class="w-full rounded-xl border border-slate-200 bg-white px-2.5 py-1.5" /></div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+            <div class="sm:col-span-2"><label class="block text-[11px] font-semibold text-slate-500 mb-1">Certificate Remark / Appreciation Line</label><input id="msRemark" type="text" value="For outstanding academic performance, regular attendance, and exemplary conduct." class="w-full rounded-xl border border-slate-200 bg-white px-2.5 py-1.5" /></div>
+            <div class="flex gap-2">
+              <div class="flex-1"><label class="block text-[11px] font-semibold text-slate-500 mb-1">Exam Wt %</label><input id="msExamWt" type="number" value="80" min="0" max="100" class="w-full rounded-xl border border-slate-200 bg-white px-2.5 py-1.5" /></div>
+              <div class="flex-1"><label class="block text-[11px] font-semibold text-slate-500 mb-1">Att. Wt %</label><input id="msAttWt" type="number" value="20" min="0" max="100" class="w-full rounded-xl border border-slate-200 bg-white px-2.5 py-1.5" /></div>
+            </div>
+          </div>
+          <div class="flex items-center justify-between pt-2 border-t border-slate-100">
+            <span class="text-xs font-bold text-slate-700">Subjects & Marks</span>
+            <button id="btnMsAddSubject" type="button" class="px-3 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-200 text-xs font-bold cursor-pointer">+ Add Subject</button>
+          </div>
+          <div id="msSubjectsEditor" class="overflow-x-auto"></div>
+        </div>
+        <div id="msPreviewBox" class="soft-card rounded-2xl overflow-hidden bg-white border-2 border-emerald-900/20 p-6 sm:p-8 shadow-md"></div>
+      </div>
+
+      <!-- Result Archive Panel -->
+      <div id="resArchivePanel" class="hidden space-y-4">
+        <div class="soft-card rounded-2xl p-4 bg-white border border-slate-200/80 space-y-3 no-print">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-extrabold text-emerald-950">Result Archive</h3>
+              <p class="text-[11px] text-slate-500">Save and organize Half Yearly, Annual, Monthly & Final exam result files permanently.</p>
+            </div>
+            <button id="btnOpenArchiveModal" type="button" class="px-3.5 py-2 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-bold cursor-pointer">+ Save Result</button>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-xs">
+            <select id="arcClassFilter" class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5"><option value="all">All Classes</option></select>
+            <select id="arcTypeFilter" class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5">
+              <option value="all">All Exam Types</option>
+              <option value="Monthly">Monthly</option>
+              <option value="Half Yearly">Half Yearly</option>
+              <option value="Annual">Annual</option>
+              <option value="Final / Test">Final / Test</option>
+            </select>
+            <input id="arcYearFilter" type="number" placeholder="Year (e.g. 2027)" class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5" />
+          </div>
+        </div>
+        <div class="soft-card rounded-2xl overflow-hidden bg-white border border-slate-200/80">
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs sm:text-sm border-collapse min-w-[700px]">
+              <thead><tr class="bg-slate-50 text-slate-500 text-[11px] uppercase tracking-wider border-b border-slate-200"><th class="p-3 text-left">Title & Note</th><th class="p-3 text-left">Class / Batch</th><th class="p-3 text-left">Year / Month</th><th class="p-3 text-left">Exam Type</th><th class="p-3 text-center">File</th><th class="p-3 text-right">Actions</th></tr></thead>
+              <tbody id="arcTableBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
       <div class="hidden print:grid grid-cols-2 gap-10 mt-14 px-8 text-center text-xs font-semibold text-slate-700">
         <div class="border-t border-slate-400 pt-2">Guardian Signature</div>
         <div class="border-t border-slate-400 pt-2">Teacher / Principal Signature</div>
@@ -860,7 +956,7 @@
     <div class="bg-white rounded-2xl max-w-lg w-full max-h-[90vh] shadow-2xl overflow-hidden flex flex-col">
       <div class="bg-emerald-900 text-white px-5 py-3.5 flex justify-between items-center"><h3 class="text-base font-bold">Student & Parent Portal</h3><button data-close="portalModal" class="w-8 h-8 rounded-lg bg-white/10 cursor-pointer">✕</button></div>
       <div class="p-5 space-y-3 overflow-y-auto flex-1 text-sm">
-        <p class="text-xs text-slate-600">Share a clean read-only summary (Attendance %, Results, Fee Status & Homework/Notice) — phone numbers stay private.</p>
+        <p class="text-xs text-slate-600">Share a clean read-only summary (Attendance %, Results, Topic Notes & Homework/Notice) — phone numbers stay private.</p>
         <div class="grid grid-cols-2 gap-3">
           <div><label class="block text-xs font-semibold text-slate-700 mb-1">Which Class?</label><select id="portalClassSelect" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs"></select></div>
           <div><label class="block text-xs font-semibold text-slate-700 mb-1">Month</label><input id="portalMonthLabel" type="text" readonly class="w-full rounded-xl border border-slate-200 bg-slate-100 px-3 py-2 text-xs font-semibold" /></div>
@@ -903,6 +999,68 @@
           <button id="btnSvpPrint" type="button" class="px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold cursor-pointer">Print View</button>
           <button data-close="studentViewPreviewModal" type="button" class="px-4 py-2 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-semibold cursor-pointer">Back to Portal</button>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 10c. Cross-App Sync Hub Modal (Ayan's Academy <-> Shafiq's English Tracker) -->
+  <div id="syncHubModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-3">
+    <div class="bg-white rounded-2xl max-w-xl w-full max-h-[92vh] shadow-2xl overflow-hidden flex flex-col">
+      <div class="bg-gradient-to-r from-[#0b5d47] to-[#052b20] text-white px-5 py-3.5 flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold">⇄ Sync with Ayan's Academy</h3>
+          <p class="text-[11px] text-emerald-100">Syncs Students, Classes, Attendance, Results & Notes (No Fees/Courses)</p>
+        </div>
+        <button data-close="syncHubModal" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 cursor-pointer">✕</button>
+      </div>
+      <div class="p-5 space-y-4 overflow-y-auto flex-1 text-xs sm:text-sm">
+        <div class="rounded-xl border border-emerald-200 bg-emerald-50/60 p-4 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <h4 class="text-xs font-extrabold text-emerald-950 uppercase tracking-wide">1. Same-Device Instant Sync</h4>
+            <button id="btnScanLocalSync" type="button" class="px-2.5 py-1 rounded-lg bg-white border border-emerald-300 text-emerald-900 text-[11px] font-bold cursor-pointer">↻ Scan Again</button>
+          </div>
+          <p class="text-[11px] text-slate-600">Since both apps run on <span class="font-mono font-semibold">mshafiqul13-byte.github.io</span>, they share local browser storage on this tablet/phone.</p>
+          <div id="localSyncDetectedList" class="space-y-2"></div>
+        </div>
+
+        <div class="rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-3">
+          <h4 class="text-xs font-extrabold text-slate-800 uppercase tracking-wide">2. Cross-Device JSON Sync (Phone ↔ Tablet)</h4>
+          <p class="text-[11px] text-slate-600">Export a clean sync pack (without Fees, Courses, or heavy PDFs) or import a backup JSON exported from <strong>Ayan's Academy</strong>. Smart merge keeps all your lessons & PDF plans safe.</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <button id="btnExportSyncJson" type="button" class="px-4 py-2.5 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-bold cursor-pointer">⬇ Export Sync JSON</button>
+            <label for="importSyncJsonInput" class="px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-500 text-amber-950 text-xs font-bold cursor-pointer text-center">⬆ Import from Ayan's Academy</label>
+            <input id="importSyncJsonInput" type="file" class="hidden" />
+          </div>
+          <div id="syncResultBanner" class="hidden rounded-xl p-3 bg-emerald-100 border border-emerald-300 text-emerald-950 text-xs font-semibold"></div>
+        </div>
+      </div>
+      <div class="bg-slate-50 px-5 py-3 flex justify-end border-t border-slate-100">
+        <button data-close="syncHubModal" type="button" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold cursor-pointer">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 10d. Save Result to Archive Modal -->
+  <div id="archiveResultModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-3">
+    <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl overflow-hidden">
+      <div class="bg-emerald-900 text-white px-5 py-3.5 flex justify-between items-center"><h3 class="text-base font-bold">Save Result to Archive</h3><button data-close="archiveResultModal" class="w-8 h-8 rounded-lg bg-white/10 cursor-pointer">✕</button></div>
+      <div class="p-5 space-y-3 text-xs">
+        <div><label class="block font-semibold text-slate-700 mb-1">Result Title *</label><input id="arcTitleInput" type="text" placeholder="e.g., Half Yearly Result 2027" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2" /></div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div><label class="block font-semibold text-slate-700 mb-1">Class</label><select id="arcClassInput" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2"></select></div>
+          <div><label class="block font-semibold text-slate-700 mb-1">Exam Type</label><select id="arcTypeInput" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2"><option>Monthly</option><option>Half Yearly</option><option>Annual</option><option>Final / Test</option></select></div>
+        </div>
+        <div><label class="block font-semibold text-slate-700 mb-1">Month / Year</label><input id="arcMonthInput" type="month" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2" /></div>
+        <div><label class="block font-semibold text-slate-700 mb-1">Note</label><textarea id="arcNoteInput" rows="2" placeholder="Optional note..." class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2"></textarea></div>
+        <div>
+          <label for="arcFileInput" class="block text-center p-3 border-2 border-dashed border-emerald-300 rounded-xl bg-emerald-50/50 text-emerald-900 font-bold cursor-pointer">📄 Attach Result PDF / Image (Opens File Manager)</label>
+          <input id="arcFileInput" type="file" class="hidden" />
+          <div id="arcFileInfo" class="text-[11px] text-slate-500 mt-1"></div>
+        </div>
+      </div>
+      <div class="bg-slate-50 px-5 py-3 flex justify-end gap-2 border-t border-slate-100">
+        <button data-close="archiveResultModal" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 cursor-pointer">Cancel</button>
+        <button id="btnSaveArchiveResult" type="button" class="px-4 py-2 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-bold cursor-pointer">Save to Archive</button>
       </div>
     </div>
   </div>
@@ -1399,10 +1557,14 @@
         collected += paid; due += rem;
         if (rem === 0 && fee > 0) paidStu++; else if (rem > 0) dueStu++;
       });
-      document.getElementById('kpiFeesCollected').textContent = `৳${collected.toLocaleString()}`;
-      document.getElementById('kpiFeesPaidSub').textContent = `${paidStu} students fully paid`;
-      document.getElementById('kpiFeesDue').textContent = `৳${due.toLocaleString()}`;
-      document.getElementById('kpiFeesDueSub').textContent = `${dueStu} students with dues`;
+      const _dashPlans = state.lessons.filter(l => !!l.planMeta).length;
+      const _dashMonthL = getMonthLessons(true);
+      const _dashMissed = _dashMonthL.filter(l => l.status === 'missed').length;
+      const _dashDone = _dashMonthL.filter(l => l.status === 'done').length;
+      document.getElementById('kpiPlansCount').textContent = _dashPlans;
+      document.getElementById('kpiPlansSub').textContent = `${state.topicNotes.length} topic notes saved`;
+      document.getElementById('kpiMissedCount').textContent = _dashMissed;
+      document.getElementById('kpiMissedSub').textContent = `${_dashDone} completed this month`;
 
       // Quick date tracker
       const di = document.getElementById('dashDateSelect');
@@ -1729,7 +1891,7 @@ function getFilteredAttendanceStudents() {
           `<span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">Saved (${dt}) ✓</span>` +
           `<span class="text-slate-700">Batch Total: ${allBatchStudents.length}</span>` +
           `<span class="text-emerald-700">Present: ${P}</span>` +
-          `<span class="px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200">Absent: ${A}</span>` +
+          `<button type="button" data-action="att-filter-absent" class="px-2.5 py-0.5 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 cursor-pointer">Absent: ${A}</button>` +
           `<span class="text-amber-600">Leave: ${L}</span>` +
           `<span class="text-slate-600">Off Day: ${O}</span>` +
           `<span class="text-teal-700">Homework Yes: ${HW}</span>` +
@@ -1795,44 +1957,119 @@ function getFilteredAttendanceStudents() {
         const [y,m] = ym.split('-').map(Number);
         const daysInM = new Date(y,m,0).getDate();
         let cols = ''; for (let d=1; d<=daysInM; d++) cols += `<th class="p-1.5 text-center border-l border-emerald-800 text-[10px] min-w-[26px]">${d}</th>`;
-        const rows = students.map(s => {
+        const rows = allBatchStudents.map(s => {
           const st = getStudentAttStats(s.id, ym);
           let cells = '';
           for (let d=1; d<=daysInM; d++) {
             const ds = `${ym}-${pad2(d)}`;
-            const v = state.attendance[ds]?.[s.id]?.status || '-';
-            const col = v==='P'?'text-emerald-700 bg-emerald-50 font-bold':v==='A'?'text-rose-700 bg-rose-50 font-bold':v==='L'?'text-amber-700 font-bold':'text-slate-300';
-            cells += `<td class="p-1 text-center border-l border-slate-100 text-[10px] ${col}">${v}</td>`;
+            const v = state.attendance[ds]?.[s.id]?.status || '';
+            const cls = v==='P'?'text-emerald-700 bg-emerald-50 font-bold':v==='A'?'text-rose-700 bg-rose-50 font-bold':v==='L'?'text-amber-700 bg-amber-50 font-bold':v==='O'?'text-slate-500 bg-slate-100':'text-slate-300';
+            cells += `<td class="p-1 text-center border-l border-slate-100 text-[10px] ${cls}">${v||'-'}</td>`;
           }
-          return `<tr class="border-b border-slate-200"><td class="p-2 font-semibold sticky left-0 bg-white whitespace-nowrap text-xs">${esc(s.roll)}. ${esc(s.name)}</td>${cells}<td class="p-2 text-center font-bold text-emerald-800 border-l border-slate-200 text-xs">${st.P}</td><td class="p-2 text-center font-bold text-rose-700 text-xs">${st.A}</td><td class="p-2 text-center font-bold text-sky-700 text-xs">${st.HW}</td><td class="p-2 text-center font-bold text-xs">${st.pct}%</td></tr>`;
-        }).join('');
-        document.getElementById('attMonthlyMatrix').innerHTML = `<table class="w-full border-collapse"><thead><tr class="bg-emerald-900 text-white"><th class="p-2 text-left text-xs sticky left-0 bg-emerald-900">Student</th>${cols}<th class="p-2 text-[10px]">P</th><th class="p-2 text-[10px]">A</th><th class="p-2 text-[10px]">HW</th><th class="p-2 text-[10px]">%</th></tr></thead><tbody>${rows}</tbody></table>`;
+          return `<tr class="border-t border-slate-100"><td class="p-2 font-semibold sticky left-0 bg-white border-r border-slate-200 whitespace-nowrap text-xs">${esc(s.roll)}. ${esc(s.name)}</td>${cells}<td class="p-2 text-center font-bold text-emerald-700 border-l border-slate-200 text-xs">${st.P}</td><td class="p-2 text-center font-bold text-rose-700 text-xs">${st.A}</td><td class="p-2 text-center font-bold text-amber-600 text-xs">${st.L}</td><td class="p-2 text-center font-bold text-slate-500 text-xs">${st.O}</td><td class="p-2 text-center font-bold text-teal-700 text-xs">${st.HW}</td><td class="p-2 text-center font-extrabold text-xs ${st.pct>=75?'text-emerald-700':'text-amber-700'}">${st.pct}%</td></tr>`;
+        }).join('') || `<tr><td colspan="${daysInM+7}" class="p-6 text-center text-xs text-slate-500">No students match the selected filters.</td></tr>`;
+        document.getElementById('attMonthlyMatrix').innerHTML = `<div class="p-3 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 no-print">
+          <div>
+            <div class="text-xs font-bold text-slate-800">Monthly Consolidated Attendance • ${formatMonth(ym)}</div>
+            <div class="text-[11px] text-slate-500">Students: ${allBatchStudents.length} • Recorded Days: ${Object.keys(state.attendance).filter(d=>d.startsWith(ym)).length}</div>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <select id="attContactRangeMode" class="text-[11px] font-semibold bg-white border border-slate-200 rounded-lg px-2 py-1 cursor-pointer">
+              <option value="monthly">Contact: Monthly</option>
+              <option value="weekly">Contact: Weekly (7 Days)</option>
+            </select>
+            <button id="btnAttContactPdf" type="button" class="px-2.5 py-1 rounded-lg bg-amber-400 hover:bg-amber-500 text-amber-950 text-[11px] font-bold cursor-pointer">Contact Summary PDF</button>
+            <button type="button" onclick="window.print()" class="px-3 py-1 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-[11px] font-bold cursor-pointer">Print Monthly Sheet</button>
+          </div>
+        </div>
+        <div class="px-3 py-1.5 bg-white border-b border-slate-100 flex flex-wrap gap-3 text-[10px] font-semibold text-slate-500">
+          <span><b class="text-emerald-700">P</b> = Present</span><span><b class="text-rose-700">A</b> = Absent</span><span><b class="text-amber-700">L</b> = Leave</span><span><b class="text-slate-600">O</b> = Off Day</span><span><b>-</b> = Not Recorded</span>
+        </div><table class="w-full border-collapse"><thead><tr class="bg-slate-100 text-slate-600 border-b border-slate-200"><th class="p-2 text-left text-xs sticky left-0 bg-slate-100 border-r border-slate-200">Student</th>${cols}<th class="p-2 text-[10px]">P</th><th class="p-2 text-[10px]">A</th><th class="p-2 text-[10px]">L</th><th class="p-2 text-[10px]">O</th><th class="p-2 text-[10px]">HW</th><th class="p-2 text-[10px]">%</th></tr></thead><tbody>${rows}</tbody></table>`;
+      }
+    }
+
+    function syncResSubFilters() {
+      const cf = document.getElementById('resClassFilter')?.value || 'all';
+      const base = state.students.filter(s => cf==='all' || s.classId===cf);
+      const batches = [...new Set(base.map(s => (s.batch||'').trim()).filter(Boolean))].sort();
+      const groups = [...new Set(base.map(s => (s.group||'').trim()).filter(Boolean))].sort();
+      const bSel = document.getElementById('resBatchFilter');
+      const gSel = document.getElementById('resGroupFilter');
+      if (bSel) {
+        const curB = bSel.value || 'all';
+        bSel.innerHTML = `<option value="all">All Batches</option>` + batches.map(b => `<option value="${esc(b)}">${esc(b)}</option>`).join('');
+        bSel.value = batches.includes(curB) ? curB : 'all';
+      }
+      if (gSel) {
+        const curG = gSel.value || 'all';
+        gSel.innerHTML = `<option value="all">All Groups</option>` + groups.map(g => `<option value="${esc(g)}">${esc(g)}</option>`).join('');
+        gSel.value = groups.includes(curG) ? curG : 'all';
       }
     }
 
     function renderResults() {
+      syncResSubFilters();
       const cf = document.getElementById('resClassFilter').value || 'all';
+      const bf = document.getElementById('resBatchFilter')?.value || 'all';
+      const gf = document.getElementById('resGroupFilter')?.value || 'all';
       const exSel = document.getElementById('resExamSelect');
+      const prevExamId = exSel.value;
       const exams = state.exams.filter(e => cf==='all'||e.classId===cf);
       exSel.innerHTML = exams.length ? exams.map(e => `<option value="${e.id}">${esc(e.title)} (${e.totalMarks}M)</option>`).join('') : `<option value="">No exams</option>`;
-      document.getElementById('resBonusRow').classList.toggle('hidden', resTab!=='combined');
+      if (exams.some(e => e.id === prevExamId)) exSel.value = prevExamId;
 
+      const isMs = resTab==='marksheet', isArc = resTab==='archive';
+      document.getElementById('resFilterGrid')?.classList.toggle('hidden', isMs||isArc);
+      document.getElementById('resActionBtnsWrap')?.classList.toggle('hidden', isMs||isArc);
+      document.getElementById('resSummaryBar')?.classList.toggle('hidden', isMs||isArc);
+      document.getElementById('resSheetContainer')?.classList.toggle('hidden', isMs||isArc);
+      document.getElementById('resMarksheetPanel')?.classList.toggle('hidden', !isMs);
+      document.getElementById('resArchivePanel')?.classList.toggle('hidden', !isArc);
+      document.getElementById('resBonusRow').classList.toggle('hidden', resTab!=='combined');
+      if (isMs) { renderMarksheetGenerator(); return; }
+      if (isArc) { renderResultArchive(); return; }
       const box = document.getElementById('resSheetContainer');
-      const students = state.students.filter(s => cf==='all'||s.classId===cf);
+      const sumBar = document.getElementById('resSummaryBar');
+      const students = state.students
+        .filter(s => (cf==='all'||s.classId===cf) && (bf==='all'||(s.batch||'')===bf) && (gf==='all'||(s.group||'')===gf))
+        .sort((a,b) => a.classId.localeCompare(b.classId) || String(a.roll).localeCompare(String(b.roll), undefined, {numeric:true}));
 
       if (resTab==='single') {
         const ex = state.exams.find(e => e.id === exSel.value);
-        if (!ex) { box.innerHTML = `<div class="p-10 text-center text-sm text-slate-500">Create an exam using "+ New Exam" to enter marks.</div>`; return; }
+        if (!ex) {
+          if (sumBar) sumBar.innerHTML = '';
+          box.innerHTML = `<div class="p-10 text-center text-sm text-slate-500">Create an exam using "+ New Exam" to enter marks.</div>`;
+          return;
+        }
         const list = students.filter(s => s.classId === ex.classId);
-        box.innerHTML = `<div class="p-3 bg-emerald-50 border-b border-emerald-100 flex flex-wrap justify-between text-xs font-semibold text-emerald-950"><span>${esc(ex.title)} • ${esc(ex.subject)} • ${formatDate(ex.date)}</span><span>Total Marks: ${ex.totalMarks}</span></div>
-        <div class="overflow-x-auto"><table class="w-full text-xs sm:text-sm border-collapse min-w-[680px]"><thead><tr class="bg-emerald-900 text-white"><th class="p-3 text-left">Roll</th><th class="p-3 text-left">Student Name</th><th class="p-3 text-left">Obtained Marks</th><th class="p-3 text-left">%</th><th class="p-3 text-left">Grade</th><th class="p-3 text-left">Status</th></tr></thead><tbody class="divide-y divide-slate-200">
+        let graded=0, passed=0, failed=0, sumPct=0, highest=-1;
+        list.forEach(s => {
+          const raw = ex.marks?.[s.id];
+          if (raw!==undefined && raw!=='') {
+            const v = Number(raw);
+            if (!Number.isNaN(v) && ex.totalMarks) {
+              const p = Math.round((v/ex.totalMarks)*100);
+              graded++; sumPct += p; if (v>highest) highest=v;
+              if (p>=33) passed++; else failed++;
+            }
+          }
+        });
+        if (sumBar) sumBar.innerHTML =
+          `<span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700">Students: ${list.length}</span>` +
+          `<span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">Passed: ${passed}</span>` +
+          `<span class="px-2.5 py-1 rounded-full bg-rose-50 text-rose-700 border border-rose-200">Failed: ${failed}</span>` +
+          `<span class="px-2.5 py-1 rounded-full bg-sky-50 text-sky-800 border border-sky-200">Avg: ${graded?Math.round(sumPct/graded):0}%</span>` +
+          `<span class="px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200">Highest: ${highest>=0?highest+'/'+ex.totalMarks:'—'}</span>`;
+
+        box.innerHTML = `<div class="p-3.5 bg-slate-50 border-b border-slate-200 flex flex-wrap justify-between gap-2 text-xs font-bold text-slate-700"><span>${esc(ex.title)} • ${esc(ex.subject)} • ${formatDate(ex.date)}</span><span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-900">Total Marks: ${ex.totalMarks}</span></div>
+        <div class="overflow-x-auto"><table class="w-full text-xs sm:text-sm border-collapse min-w-[700px]"><thead><tr class="bg-slate-50 text-slate-500 text-[11px] uppercase tracking-wider border-b border-slate-200"><th class="p-3 text-left">Roll</th><th class="p-3 text-left">Student Name</th><th class="p-3 text-left">Sub-folder</th><th class="p-3 text-left">Obtained Marks</th><th class="p-3 text-center">%</th><th class="p-3 text-center">Grade</th><th class="p-3 text-right">Status</th></tr></thead><tbody class="divide-y divide-slate-100">
         ${list.map(s => {
           const raw = ex.marks?.[s.id] ?? '';
           const val = raw === '' ? null : Number(raw);
           const pct = val !== null && ex.totalMarks ? Math.round((val/ex.totalMarks)*100) : null;
           const g = pct !== null ? calcGrade(pct) : '—';
-          return `<tr><td class="p-3 font-bold">${esc(s.roll)}</td><td class="p-3 font-semibold">${esc(s.name)}</td><td class="p-3"><input type="number" min="0" max="${ex.totalMarks}" data-action="mark-input" data-exam="${ex.id}" data-stu="${s.id}" value="${esc(raw)}" class="w-24 rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-1 text-sm font-bold" /></td><td class="p-3 font-semibold">${pct!==null?pct+'%':'—'}</td><td class="p-3 font-bold text-emerald-800">${g}</td><td class="p-3 text-xs font-bold">${pct===null?'—':pct>=33?'<span class="text-emerald-700">Pass</span>':'<span class="text-rose-600">Fail</span>'}</td></tr>`;
-        }).join('') || `<tr><td colspan="6" class="p-8 text-center text-slate-500">No students in this class yet.</td></tr>`}
+          return `<tr class="hover:bg-slate-50/70"><td class="p-3 font-bold">${esc(s.roll)}</td><td class="p-3"><div class="font-bold text-slate-900">${esc(s.name)}</div>${s.group?`<span class="inline-block mt-0.5 px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-600 text-[10px] font-bold">${esc(s.group)}</span>`:''}</td><td class="p-3 text-xs text-slate-500">${esc(s.batch||'—')}</td><td class="p-3"><input type="number" min="0" max="${ex.totalMarks}" data-action="mark-input" data-exam="${ex.id}" data-stu="${s.id}" value="${esc(raw)}" class="w-24 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm font-bold" /></td><td class="p-3 text-center font-semibold">${pct!==null?pct+'%':'—'}</td><td class="p-3 text-center font-extrabold text-emerald-800">${g}</td><td class="p-3 text-right text-xs font-bold">${pct===null?'—':pct>=33?'<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Pass</span>':'<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700">Fail</span>'}</td></tr>`;
+        }).join('') || `<tr><td colspan="7" class="p-8 text-center text-slate-500">No students match the selected filters.</td></tr>`}
         </tbody></table></div>`;
       } else {
         const mExams = state.exams.filter(e => (e.date||'').startsWith(state.selectedMonth) && (cf==='all'||e.classId===cf));
@@ -1843,19 +2080,24 @@ function getFilteredAttendanceStudents() {
           sExams.forEach(e => { const v=e.marks?.[s.id]; if (v!==undefined&&v!=='') { got+=Number(v); maxM+=Number(e.totalMarks)||0; } });
           const att = getStudentAttStats(s.id, state.selectedMonth);
           const bonus = resTab==='combined' ? Math.round((att.pct/100)*bonusMax) : 0;
-          const totalMax = maxM + (resTab==='combined'?bonusMax:0);
+          const totalMax = maxM + (resTab==='combined' ? bonusMax : 0);
           const totalGot = got + bonus;
           const pct = totalMax ? Math.round((totalGot/totalMax)*100) : 0;
-          return { s, exams:sExams.length, got, maxM, bonus, totalGot, totalMax, pct, att, grade:totalMax?calcGrade(pct):'—' };
-        }).sort((a,b)=>b.pct-a.pct);
+          return { s, got, maxM, att, bonus, totalGot, totalMax, pct, grade: totalMax ? calcGrade(pct) : '—' };
+        }).sort((a,b) => b.pct - a.pct || b.totalGot - a.totalGot);
 
-        box.innerHTML = `<div class="overflow-x-auto"><table class="w-full text-xs sm:text-sm border-collapse min-w-[760px]"><thead><tr class="bg-emerald-900 text-white"><th class="p-3 text-left">Merit</th><th class="p-3 text-left">Roll & Student</th><th class="p-3 text-left">Exams</th><th class="p-3 text-left">Marks</th>${resTab==='combined'?'<th class="p-3 text-left">Att % / HW</th><th class="p-3 text-left">Bonus</th>':''}<th class="p-3 text-left">Final %</th><th class="p-3 text-left">Grade</th></tr></thead><tbody class="divide-y divide-slate-200">
-        ${computed.map((r,i) => `<tr><td class="p-3 font-extrabold text-emerald-900">#${i+1}</td><td class="p-3"><div class="font-semibold">${esc(r.s.roll)}. ${esc(r.s.name)}</div><div class="text-[11px] text-slate-500">${esc(getClassById(r.s.classId).name)}</div></td><td class="p-3">${r.exams}</td><td class="p-3 font-semibold">${r.got}/${r.maxM}</td>${resTab==='combined'?`<td class="p-3 text-xs">${r.att.pct}% (${r.att.P}/${r.att.working}) • HW: ${r.att.HW}</td><td class="p-3 font-semibold text-sky-700">+${r.bonus}</td>`:''}<td class="p-3 font-bold">${r.pct}%</td><td class="p-3 font-bold text-emerald-800">${r.grade}</td></tr>`).join('') || `<tr><td colspan="8" class="p-8 text-center text-slate-500">No data for this month.</td></tr>`}
+        if (sumBar) sumBar.innerHTML =
+          `<span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700">Month: ${formatMonth(state.selectedMonth)}</span>` +
+          `<span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">Exams: ${mExams.length}</span>` +
+          `<span class="px-2.5 py-1 rounded-full bg-sky-50 text-sky-800 border border-sky-200">Students: ${computed.length}</span>`;
+
+        box.innerHTML = `<div class="p-3.5 bg-slate-50 border-b border-slate-200 flex flex-wrap justify-between text-xs font-bold text-slate-700"><span>${resTab==='combined'?'Combined Exam + Attendance Merit Sheet':'Monthly Consolidated Result Sheet'} — ${formatMonth(state.selectedMonth)}</span><span>${resTab==='combined'?`Att. Bonus Max: ${bonusMax}M`:`Exams: ${mExams.length}`}</span></div>
+        <div class="overflow-x-auto"><table class="w-full text-xs sm:text-sm border-collapse min-w-[760px]"><thead><tr class="bg-slate-50 text-slate-500 text-[11px] uppercase tracking-wider border-b border-slate-200"><th class="p-3 text-center">Merit</th><th class="p-3 text-left">Roll</th><th class="p-3 text-left">Student Name</th><th class="p-3 text-center">Exam Marks</th>${resTab==='combined'?'<th class="p-3 text-center">Att %</th><th class="p-3 text-center">Bonus</th>':''}<th class="p-3 text-center">Total</th><th class="p-3 text-center">%</th><th class="p-3 text-center">Grade</th></tr></thead><tbody class="divide-y divide-slate-100">
+        ${computed.map((r,i) => `<tr class="hover:bg-slate-50/70"><td class="p-3 text-center font-extrabold text-amber-700">#${i+1}</td><td class="p-3 font-bold">${esc(r.s.roll)}</td><td class="p-3"><div class="font-bold text-slate-900">${esc(r.s.name)}</div><div class="text-[10px] text-slate-500">${esc(getClassById(r.s.classId).name)}${r.s.batch?' • '+esc(r.s.batch):''}</div></td><td class="p-3 text-center font-semibold">${r.got}/${r.maxM}</td>${resTab==='combined'?`<td class="p-3 text-center font-bold text-emerald-700">${r.att.pct}%</td><td class="p-3 text-center font-bold text-sky-700">+${r.bonus}</td>`:''}<td class="p-3 text-center font-extrabold">${r.totalGot}/${r.totalMax}</td><td class="p-3 text-center font-bold">${r.pct}%</td><td class="p-3 text-center font-extrabold text-emerald-800">${r.grade}</td></tr>`).join('') || `<tr><td colspan="9" class="p-8 text-center text-slate-500">No students or exams found for this month.</td></tr>`}
         </tbody></table></div>`;
       }
     }
 
-    
     function renderTopicNotes() {
       const cf = document.getElementById('notesClassFilter').value || 'all';
       const cat = document.getElementById('notesCatFilter').value || 'all';
@@ -2034,6 +2276,283 @@ function getFilteredAttendanceStudents() {
       });
     }
 
+    
+    // ==============================
+    // Cross-App Sync Engine (Ayan's Academy <-> Shafiq's English Tracker)
+    // Strictly syncs Classes, Students, Attendance, Exams/Results & Topic Notes (NO Fees/Courses!)
+    // ==============================
+    function extractSyncPayload(raw) {
+      if (!raw || typeof raw !== 'object') return null;
+      const students = Array.isArray(raw.students) ? raw.students : [];
+      const classes = Array.isArray(raw.classes) ? raw.classes : [];
+      const attendance = (raw.attendance && typeof raw.attendance === 'object') ? raw.attendance : {};
+      const exams = Array.isArray(raw.exams) ? raw.exams : [];
+      const topicNotes = Array.isArray(raw.topicNotes) ? raw.topicNotes : (Array.isArray(raw.notes) ? raw.notes : []);
+      if (!students.length && !classes.length && !Object.keys(attendance).length && !exams.length && !topicNotes.length) return null;
+      return { classes, students, attendance, exams, topicNotes };
+    }
+
+    function mergeFromAcademyPayload(payload) {
+      const stats = { classes:0, students:0, attDays:0, exams:0, notes:0 };
+      const classIdMap = {};
+
+      // 1. Merge classes by name
+      (payload.classes || []).forEach(c => {
+        if (!c || !c.name) return;
+        const exist = state.classes.find(x => x.name.toLowerCase().trim() === c.name.toLowerCase().trim());
+        if (exist) { classIdMap[c.id] = exist.id; }
+        else {
+          const nid = c.id && !state.classes.some(x=>x.id===c.id) ? c.id : makeId('c');
+          state.classes.push({ id:nid, name:c.name, subFolder:c.subFolder||c.batch||'', defaultPaper:c.defaultPaper||'English 1st Paper' });
+          classIdMap[c.id] = nid; stats.classes++;
+        }
+      });
+
+      // 2. Merge students by roll + name + class
+      const stuIdMap = {};
+      (payload.students || []).forEach(s => {
+        if (!s || !s.name) return;
+        const mappedCls = classIdMap[s.classId] || (state.classes.some(c=>c.id===s.classId) ? s.classId : state.classes[0]?.id);
+        const exist = state.students.find(x => x.classId===mappedCls && x.name.toLowerCase().trim()===s.name.toLowerCase().trim() && String(x.roll)===String(s.roll));
+        if (exist) {
+          stuIdMap[s.id] = exist.id;
+          if (!exist.phone && s.phone) exist.phone = s.phone;
+          if (!exist.batch && s.batch) exist.batch = s.batch;
+          if (!exist.group && s.group) exist.group = s.group;
+        } else {
+          const nid = s.id && !state.students.some(x=>x.id===s.id) ? s.id : makeId('s');
+          state.students.push({
+            id:nid, name:s.name, classId:mappedCls,
+            batch:s.batch||s.subFolder||'', group:s.group||'',
+            roll:String(s.roll||''), phone:s.phone||s.guardianPhone||'', fee:0
+          });
+          stuIdMap[s.id] = nid; stats.students++;
+        }
+      });
+
+      // 3. Merge attendance date-by-date (including contactStatus & contactNote & homework)
+      Object.entries(payload.attendance || {}).forEach(([dt, dayMap]) => {
+        if (!dayMap || typeof dayMap !== 'object') return;
+        state.attendance[dt] ||= {};
+        let touched = false;
+        Object.entries(dayMap).forEach(([oldSid, rec]) => {
+          const sid = stuIdMap[oldSid] || (state.students.some(s=>s.id===oldSid) ? oldSid : null);
+          if (!sid || !rec) return;
+          const prev = state.attendance[dt][sid] || {};
+          state.attendance[dt][sid] = {
+            status: rec.status || prev.status || '',
+            hw: rec.hw !== undefined ? !!rec.hw : !!prev.hw,
+            contactStatus: rec.contactStatus || prev.contactStatus || '',
+            contactNote: rec.contactNote || prev.contactNote || ''
+          };
+          touched = true;
+        });
+        if (touched) stats.attDays++;
+      });
+
+      // 4. Merge exams & marks by title + date
+      (payload.exams || []).forEach(ex => {
+        if (!ex || !ex.title) return;
+        const mappedCls = classIdMap[ex.classId] || (state.classes.some(c=>c.id===ex.classId) ? ex.classId : state.classes[0]?.id);
+        let target = state.exams.find(x => x.title.toLowerCase().trim()===ex.title.toLowerCase().trim() && x.date===ex.date);
+        if (!target) {
+          target = { id:makeId('ex'), title:ex.title, classId:mappedCls, subject:ex.subject||'English 1st Paper', date:ex.date||todayStr(), totalMarks:Number(ex.totalMarks)||50, marks:{} };
+          state.exams.push(target); stats.exams++;
+        }
+        Object.entries(ex.marks || {}).forEach(([oldSid, mark]) => {
+          const sid = stuIdMap[oldSid] || (state.students.some(s=>s.id===oldSid) ? oldSid : null);
+          if (sid && mark !== '' && mark !== undefined) target.marks[sid] = mark;
+        });
+      });
+
+      // 5. Merge topic notes by title
+      (payload.topicNotes || []).forEach(n => {
+        if (!n || !n.title) return;
+        if (state.topicNotes.some(x => x.title.toLowerCase().trim()===n.title.toLowerCase().trim())) return;
+        const mappedCls = classIdMap[n.classId] || (state.classes.some(c=>c.id===n.classId) ? n.classId : state.classes[0]?.id);
+        state.topicNotes.push({ id:makeId('n'), title:n.title, classId:mappedCls, category:n.category||'Grammar', date:n.date||todayStr(), content:n.content||'' });
+        stats.notes++;
+      });
+
+      saveState();
+      renderAll();
+      return stats;
+    }
+
+    function scanLocalStorageForAcademy() {
+      const box = document.getElementById('localSyncDetectedList');
+      if (!box) return;
+      const found = [];
+      try {
+        for (let i = 0; i < localStorage.length; i++) {
+          const key = localStorage.key(i);
+          if (!key || key === STORAGE_KEY || key === OLD_KEY || key === 'shafiq_pwa_installed_flag') continue;
+          try {
+            const parsed = JSON.parse(localStorage.getItem(key));
+            const payload = extractSyncPayload(parsed);
+            if (payload) found.push({ key, payload });
+          } catch (e) {}
+        }
+      } catch (e) {}
+      if (!found.length) {
+        box.innerHTML = `<div class="rounded-lg bg-white border border-slate-200 p-3 text-[11px] text-slate-600">No Ayan's Academy local data found on this browser yet. Open Ayan's Academy once in this same browser, or use <strong>Import from Ayan's Academy</strong> JSON below.</div>`;
+        return;
+      }
+      box.innerHTML = found.map((item, idx) => `
+        <div class="rounded-xl bg-white border border-emerald-200 p-3 flex flex-wrap items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="text-xs font-bold text-slate-900 truncate">Detected: ${esc(item.key)}</div>
+            <div class="text-[11px] text-slate-500">${item.payload.students.length} students • ${Object.keys(item.payload.attendance).length} att. days • ${item.payload.exams.length} exams • ${item.payload.topicNotes.length} notes</div>
+          </div>
+          <button type="button" data-sync-pull-idx="${idx}" class="px-3 py-1.5 rounded-lg bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-bold cursor-pointer">Pull & Merge</button>
+        </div>`).join('');
+      window._detectedSyncSources = found;
+      box.querySelectorAll('[data-sync-pull-idx]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const src = window._detectedSyncSources?.[Number(btn.dataset.syncPullIdx)];
+          if (!src) return;
+          const st = mergeFromAcademyPayload(src.payload);
+          const ban = document.getElementById('syncResultBanner');
+          ban.textContent = `Synced successfully! +${st.classes} classes, +${st.students} students, ${st.attDays} attendance days, +${st.exams} exams, +${st.notes} notes merged (Fees/Courses skipped).`;
+          ban.classList.remove('hidden');
+          showToast("Synced with Ayan's Academy!");
+        });
+      });
+    }
+
+    
+    // ==============================
+    // Marksheet & Certificate + Result Archive + Attendance PDF Helpers
+    // ==============================
+    let msPreviewMode = 'marksheet';
+    let msSubjects = [
+      { name:'English 1st Paper', full:100, got:84 },
+      { name:'English 2nd Paper', full:100, got:88 }
+    ];
+
+    function renderMarksheetGenerator() {
+      const sSel = document.getElementById('msStudentSelect');
+      if (sSel) {
+        const cur = sSel.value;
+        sSel.innerHTML = `<option value="">-- Custom Entry --</option>` + state.students.map(s => `<option value="${s.id}">Roll ${esc(s.roll)} - ${esc(s.name)} (${esc(getClassById(s.classId).name)})</option>`).join('');
+        if (state.students.some(s => s.id === cur)) sSel.value = cur;
+      }
+      const dEl = document.getElementById('msIssueDate');
+      if (dEl && !dEl.value) dEl.value = todayStr();
+
+      const ed = document.getElementById('msSubjectsEditor');
+      if (ed) {
+        ed.innerHTML = `<table class="w-full text-xs border-collapse min-w-[520px]"><thead><tr class="bg-slate-50 text-slate-500 text-[10px] uppercase border-b border-slate-200"><th class="p-2 text-left">Subject Name</th><th class="p-2 text-center w-24">Full Marks</th><th class="p-2 text-center w-24">Obtained</th><th class="p-2 text-center w-16">%</th><th class="p-2 text-center w-16">Grade</th><th class="p-2 w-10"></th></tr></thead><tbody>` +
+        msSubjects.map((sub, i) => {
+          const pct = sub.full ? Math.round((Number(sub.got||0)/Number(sub.full))*100) : 0;
+          return `<tr class="border-b border-slate-100"><td class="p-1.5"><input data-ms-idx="${i}" data-ms-f="name" value="${esc(sub.name)}" class="w-full rounded-lg border border-slate-200 px-2 py-1" /></td><td class="p-1.5"><input type="number" data-ms-idx="${i}" data-ms-f="full" value="${sub.full}" class="w-full rounded-lg border border-slate-200 px-2 py-1 text-center" /></td><td class="p-1.5"><input type="number" data-ms-idx="${i}" data-ms-f="got" value="${sub.got}" class="w-full rounded-lg border border-slate-200 px-2 py-1 text-center font-bold" /></td><td class="p-1.5 text-center font-semibold">${pct}%</td><td class="p-1.5 text-center font-bold text-emerald-800">${calcGrade(pct)}</td><td class="p-1.5 text-center"><button type="button" data-ms-del="${i}" class="text-rose-600 font-bold cursor-pointer">×</button></td></tr>`;
+        }).join('') + `</tbody></table>`;
+        ed.querySelectorAll('[data-ms-idx]').forEach(inp => {
+          inp.addEventListener('change', () => {
+            const idx = Number(inp.dataset.msIdx), f = inp.dataset.msF;
+            msSubjects[idx][f] = f==='name' ? inp.value : Number(inp.value)||0;
+            renderMarksheetGenerator();
+          });
+        });
+        ed.querySelectorAll('[data-ms-del]').forEach(btn => {
+          btn.addEventListener('click', () => { msSubjects.splice(Number(btn.dataset.msDel), 1); renderMarksheetGenerator(); });
+        });
+      }
+
+      const name = document.getElementById('msName')?.value || 'Student Name';
+      const roll = document.getElementById('msRoll')?.value || '—';
+      const clsLbl = document.getElementById('msClassLbl')?.value || 'Class 10';
+      const exTitle = document.getElementById('msExamTitle')?.value || 'Annual Assessment 2027';
+      const merit = document.getElementById('msMerit')?.value || '—';
+      const issueDt = document.getElementById('msIssueDate')?.value || todayStr();
+      const sig = document.getElementById('msSignatory')?.value || 'Assistant Teacher (English)';
+      const remark = document.getElementById('msRemark')?.value || '';
+      const exWt = Number(document.getElementById('msExamWt')?.value) || 80;
+      const attWt = Number(document.getElementById('msAttWt')?.value) || 20;
+      const stuId = sSel?.value;
+      const attPct = stuId ? getStudentAttStats(stuId).pct : 100;
+      const totalFull = msSubjects.reduce((a,b)=>a+(Number(b.full)||0), 0);
+      const totalGot = msSubjects.reduce((a,b)=>a+(Number(b.got)||0), 0);
+      const examPct = totalFull ? Math.round((totalGot/totalFull)*100) : 0;
+      const finalPct = Math.round(((examPct*exWt)+(attPct*attWt))/(exWt+attWt||100));
+      const logoSrc = state.customLogo || DEFAULT_LOGO_SRC;
+      const pv = document.getElementById('msPreviewBox');
+      if (!pv) return;
+
+      if (msPreviewMode === 'certificate') {
+        pv.innerHTML = `<div class="border-4 border-double border-amber-500 rounded-xl p-6 sm:p-10 text-center space-y-4 bg-gradient-to-b from-amber-50/40 via-white to-emerald-50/30">
+          <img src="${logoSrc}" alt="Logo" class="w-16 h-16 rounded-full mx-auto border-2 border-amber-400 object-cover bg-[#0a4738]" />
+          <div class="text-xs font-bold uppercase tracking-[0.25em] text-emerald-800">${esc(state.profile.appTitle)}</div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-emerald-950 font-serif">Certificate of Achievement</h2>
+          <p class="text-xs text-slate-500">This certificate is proudly presented to</p>
+          <div class="text-2xl sm:text-3xl font-extrabold text-amber-700 border-b-2 border-amber-300 inline-block px-6 pb-1">${esc(name)}</div>
+          <p class="text-xs sm:text-sm text-slate-700 max-w-xl mx-auto">Roll: <b>${esc(roll)}</b> • ${esc(clsLbl)} • Position/Merit: <b>${esc(merit)}</b></p>
+          <p class="text-xs sm:text-sm text-slate-600 italic max-w-lg mx-auto">${esc(remark)}</p>
+          <div class="text-xs font-bold text-emerald-900">Assessment: ${esc(exTitle)} • Combined Score: ${finalPct}% (${calcGrade(finalPct)})</div>
+          <div class="grid grid-cols-2 gap-10 pt-10 text-xs text-slate-600"><div class="border-t border-slate-400 pt-2">Issue Date: ${formatDate(issueDt)}</div><div class="border-t border-slate-400 pt-2 font-bold text-emerald-950">${esc(sig)}</div></div>
+        </div>`;
+      } else {
+        pv.innerHTML = `<div class="space-y-4">
+          <div class="flex items-center justify-between gap-3 border-b-2 border-emerald-900 pb-4">
+            <div class="flex items-center gap-3"><img src="${logoSrc}" alt="Logo" class="w-14 h-14 rounded-full border-2 border-amber-400 object-cover bg-[#0a4738]" /><div><h2 class="text-lg font-extrabold text-emerald-950">${esc(state.profile.appTitle)}</h2><p class="text-xs text-slate-500">${esc(state.profile.teacherName)} • ${esc(state.profile.schoolName||'')}</p></div></div>
+            <div class="text-right"><div class="text-xs font-extrabold uppercase text-amber-700">Academic Marksheet</div><div class="text-xs font-semibold text-slate-600">${esc(exTitle)}</div></div>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs bg-slate-50 p-3 rounded-xl border border-slate-200">
+            <div><span class="text-slate-500">Name:</span> <b>${esc(name)}</b></div>
+            <div><span class="text-slate-500">Roll:</span> <b>${esc(roll)}</b></div>
+            <div><span class="text-slate-500">Class:</span> <b>${esc(clsLbl)}</b></div>
+            <div><span class="text-slate-500">Merit:</span> <b>${esc(merit)}</b></div>
+          </div>
+          <table class="w-full text-xs border-collapse border border-slate-200"><thead><tr class="bg-emerald-900 text-white"><th class="p-2.5 text-left">Subject</th><th class="p-2.5 text-center">Full Marks</th><th class="p-2.5 text-center">Obtained</th><th class="p-2.5 text-center">%</th><th class="p-2.5 text-center">Grade</th></tr></thead><tbody>
+            ${msSubjects.map(sub => { const p=sub.full?Math.round((sub.got/sub.full)*100):0; return `<tr class="border-t border-slate-200"><td class="p-2.5 font-semibold">${esc(sub.name)}</td><td class="p-2.5 text-center">${sub.full}</td><td class="p-2.5 text-center font-bold">${sub.got}</td><td class="p-2.5 text-center">${p}%</td><td class="p-2.5 text-center font-bold text-emerald-800">${calcGrade(p)}</td></tr>`; }).join('')}
+            <tr class="border-t-2 border-emerald-900 bg-emerald-50 font-extrabold"><td class="p-2.5">Total / Weighted (${exWt}% Exam + ${attWt}% Att ${attPct}%)</td><td class="p-2.5 text-center">${totalFull}</td><td class="p-2.5 text-center">${totalGot}</td><td class="p-2.5 text-center">${finalPct}%</td><td class="p-2.5 text-center text-emerald-900">${calcGrade(finalPct)}</td></tr>
+          </tbody></table>
+          <div class="grid grid-cols-2 gap-10 pt-10 text-center text-xs text-slate-600"><div class="border-t border-slate-400 pt-2">Guardian Signature</div><div class="border-t border-slate-400 pt-2 font-bold text-emerald-950">${esc(sig)}</div></div>
+        </div>`;
+      }
+    }
+
+    function renderResultArchive() {
+      state.resultArchive ||= [];
+      const cf = document.getElementById('arcClassFilter')?.value || 'all';
+      const tf = document.getElementById('arcTypeFilter')?.value || 'all';
+      const yf = (document.getElementById('arcYearFilter')?.value || '').trim();
+      const list = state.resultArchive.filter(r =>
+        (cf==='all'||r.classId===cf) &&
+        (tf==='all'||r.examType===tf) &&
+        (!yf || (r.ym||'').startsWith(yf))
+      );
+      const body = document.getElementById('arcTableBody');
+      if (!body) return;
+      body.innerHTML = list.map(r => `<tr>
+        <td class="p-3"><div class="font-bold text-slate-900">${esc(r.title)}</div>${r.note?`<div class="text-[11px] text-slate-500">${esc(r.note)}</div>`:''}</td>
+        <td class="p-3 text-xs">${esc(getClassById(r.classId).name)}</td>
+        <td class="p-3 text-xs">${esc(r.ym||'—')}</td>
+        <td class="p-3"><span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-bold">${esc(r.examType)}</span></td>
+        <td class="p-3 text-center">${r.hasFile?`<button type="button" data-arc-view="${r.id}" class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-900 border border-emerald-200 text-xs font-bold cursor-pointer">👁 View</button>`:`<span class="text-xs text-slate-400">—</span>`}</td>
+        <td class="p-3 text-right"><button type="button" data-arc-del="${r.id}" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 text-xs font-semibold cursor-pointer">Delete</button></td>
+      </tr>`).join('') || `<tr><td colspan="6" class="p-8 text-center text-slate-500 text-xs">No archived results saved yet. Click "+ Save Result" to archive a result sheet.</td></tr>`;
+      body.querySelectorAll('[data-arc-view]').forEach(btn => {
+        btn.addEventListener('click', async () => { const rec = await idbGet('arc_' + btn.dataset.arcView); await openPlanRecordInViewer(rec); });
+      });
+      body.querySelectorAll('[data-arc-del]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const aid = btn.dataset.arcDel;
+          askConfirm('Delete Archived Result', 'Remove this result from archive?', async () => {
+            try { await idbDel('arc_' + aid); } catch (e) {}
+            state.resultArchive = (state.resultArchive||[]).filter(x => x.id !== aid);
+            saveState(); renderResultArchive();
+          });
+        });
+      });
+    }
+
+    function openSyncHubModal() {
+      document.getElementById('syncResultBanner').classList.add('hidden');
+      scanLocalStorageForAcademy();
+      openModal('syncHubModal');
+    }
+
     function openPortalModal() {
       syncAllDropdowns();
       document.getElementById('portalMonthLabel').value = formatMonth(state.selectedMonth);
@@ -2055,7 +2574,7 @@ function getFilteredAttendanceStudents() {
         const att = getStudentAttStats(s.id, state.selectedMonth);
         const fee = getFeeRecord(s.id);
         const due = Math.max(0, (Number(s.fee)||0) - (Number(fee.paid)||0));
-        lines.push(`• Roll ${s.roll} - ${s.name}: Att ${att.pct}% (HW ${att.HW}) | Fee: ${due===0?'Paid':'Due ৳'+due}`);
+        lines.push(`• Roll ${s.roll} - ${s.name}: Att ${att.pct}% (P:${att.P}, A:${att.A}, HW:${att.HW})`);
       });
       const text = lines.filter(Boolean).join('\n');
       document.getElementById('portalPreviewText').value = text;
@@ -2096,7 +2615,7 @@ function getFilteredAttendanceStudents() {
             <td class="px-3 py-2 font-medium text-slate-900">${escapePortalHtml(s.name)}</td>
             <td class="px-3 py-2 text-center"><span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${att.pct>=75?'bg-emerald-100 text-emerald-800':'bg-amber-100 text-amber-800'}">${att.pct}%</span></td>
             <td class="px-3 py-2 text-center text-xs text-slate-600">P:${att.P} • A:${att.A} • HW:${att.HW}</td>
-            <td class="px-3 py-2 text-right"><span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${due===0?'bg-emerald-100 text-emerald-800':'bg-rose-100 text-rose-700'}">${due===0?'Paid':'Due ৳'+due}</span></td>
+            <td class="px-3 py-2 text-right"><span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-sky-100 text-sky-800">${att.HW} HW</span></td>
           </tr>`;
       }).join('');
 
@@ -2136,11 +2655,11 @@ function getFilteredAttendanceStudents() {
           <div class="bg-white rounded-xl border border-slate-200 p-3"><div class="text-[11px] text-slate-500">Students</div><div class="text-lg font-extrabold text-emerald-900">${stu.length}</div></div>
           <div class="bg-white rounded-xl border border-slate-200 p-3"><div class="text-[11px] text-slate-500">Avg Attendance</div><div class="text-lg font-extrabold text-emerald-700">${avgAtt}%</div></div>
           <div class="bg-white rounded-xl border border-slate-200 p-3"><div class="text-[11px] text-slate-500">Exams Listed</div><div class="text-lg font-extrabold text-slate-800">${exams.length}</div></div>
-          <div class="bg-white rounded-xl border border-slate-200 p-3"><div class="text-[11px] text-slate-500">Fees Paid</div><div class="text-lg font-extrabold text-amber-700">${paidCount}/${stu.length}</div></div>
+          <div class="bg-white rounded-xl border border-slate-200 p-3"><div class="text-[11px] text-slate-500">Notes Shared</div><div class="text-lg font-extrabold text-amber-700">${notes.length}</div></div>
         </div>
         <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
-          <div class="px-3.5 py-2.5 bg-emerald-900 text-white flex items-center justify-between"><h4 class="text-xs font-bold">Attendance & Fee Status (${escapePortalHtml(monthLabel)})</h4><span class="text-[10px] text-emerald-100">Phone numbers hidden</span></div>
-          ${stu.length ? `<div class="overflow-x-auto"><table class="w-full text-xs"><thead><tr class="bg-slate-50 text-[11px] text-slate-500"><th class="text-left px-3 py-2">Roll</th><th class="text-left px-3 py-2">Student Name</th><th class="text-center px-3 py-2">Att %</th><th class="text-center px-3 py-2">Summary</th><th class="text-right px-3 py-2">Monthly Fee</th></tr></thead><tbody>${stuRows}</tbody></table></div>` : `<p class="p-4 text-xs text-slate-500">No students added to this class yet.</p>`}
+          <div class="px-3.5 py-2.5 bg-emerald-900 text-white flex items-center justify-between"><h4 class="text-xs font-bold">Attendance Summary (${escapePortalHtml(monthLabel)})</h4><span class="text-[10px] text-emerald-100">Phone numbers hidden</span></div>
+          ${stu.length ? `<div class="overflow-x-auto"><table class="w-full text-xs"><thead><tr class="bg-slate-50 text-[11px] text-slate-500"><th class="text-left px-3 py-2">Roll</th><th class="text-left px-3 py-2">Student Name</th><th class="text-center px-3 py-2">Att %</th><th class="text-center px-3 py-2">Summary</th><th class="text-right px-3 py-2">Homework</th></tr></thead><tbody>${stuRows}</tbody></table></div>` : `<p class="p-4 text-xs text-slate-500">No students added to this class yet.</p>`}
         </div>
         <div class="space-y-2">
           <h4 class="text-xs font-bold text-slate-700 uppercase tracking-wide px-1">Exam Results</h4>
@@ -2210,6 +2729,55 @@ function getFilteredAttendanceStudents() {
         });
       }
 
+      document.getElementById('btnOpenSyncHub').addEventListener('click', openSyncHubModal);
+      document.getElementById('btnScanLocalSync').addEventListener('click', scanLocalStorageForAcademy);
+      document.getElementById('btnExportSyncJson').addEventListener('click', () => {
+        const pack = {
+          app: "Shafiq's English Tracker Sync Pack",
+          exportedAt: new Date().toISOString(),
+          classes: state.classes,
+          students: state.students.map(({fee, ...rest}) => rest),
+          attendance: state.attendance,
+          exams: state.exams,
+          topicNotes: state.topicNotes
+        };
+        const blob = new Blob([JSON.stringify(pack, null, 2)], { type:'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `shafiq-sync-${todayStr()}.json`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+        showToast('Sync JSON exported!');
+      });
+      document.getElementById('importSyncJsonInput').addEventListener('change', async e => {
+        const f = e.target.files?.[0]; if (!f) return;
+        try {
+          const raw = JSON.parse(await f.text());
+          const payload = extractSyncPayload(raw);
+          if (!payload) return showToast('No compatible data found in JSON.');
+          const st = mergeFromAcademyPayload(payload);
+          const ban = document.getElementById('syncResultBanner');
+          ban.textContent = `Imported & merged! +${st.classes} classes, +${st.students} students, ${st.attDays} attendance days, +${st.exams} exams, +${st.notes} notes (Fees/Courses skipped).`;
+          ban.classList.remove('hidden');
+          showToast('Data merged from JSON!');
+        } catch (err) { showToast('Invalid JSON file.'); }
+        e.target.value = '';
+      });
+      ['resBatchFilter','resGroupFilter'].forEach(id => {
+        const el = document.getElementById(id); if (el) el.addEventListener('change', renderResults);
+      });
+      document.getElementById('btnResSaveNow').addEventListener('click', () => { saveState(); renderResults(); showToast('Marks saved!'); });
+      document.getElementById('btnResExportCsv').addEventListener('click', () => {
+        const ex = state.exams.find(e => e.id === document.getElementById('resExamSelect').value);
+        if (!ex) return showToast('Select an exam first.');
+        const rows = [['Roll','Student','Class','Batch','Group','Exam','Marks','Total','%','Grade']];
+        state.students.filter(s=>s.classId===ex.classId).forEach(s => {
+          const raw = ex.marks?.[s.id] ?? '';
+          const pct = raw!=='' && ex.totalMarks ? Math.round((Number(raw)/ex.totalMarks)*100) : '';
+          rows.push([s.roll, s.name, getClassById(s.classId).name, s.batch||'', s.group||'', ex.title, raw, ex.totalMarks, pct!==''?pct+'%':'', pct!==''?calcGrade(pct):'']);
+        });
+        downloadCsv(`results-${ex.title.replace(/[^a-z0-9]+/gi,'-').toLowerCase()}.csv`, rows);
+      });
       document.getElementById('btnOpenPortal').addEventListener('click', openPortalModal);
       document.getElementById('portalClassSelect').addEventListener('change', updatePortalPreview);
       document.getElementById('portalNoticeInput').addEventListener('input', updatePortalPreview);
@@ -2337,7 +2905,93 @@ function getFilteredAttendanceStudents() {
       });
 
       // Results
-      ['resTabSingle','resTabMonthly','resTabCombined'].forEach((id,i) => {
+      ['resTabSingle','resTabMonthly','resTabCombined','resTabMarksheet','resTabArchive'].forEach((id,i) => {
+        const el = document.getElementById(id); if (!el) return;
+        el.addEventListener('click', () => {
+          resTab = ['single','monthly','combined','marksheet','archive'][i];
+          ['resTabSingle','resTabMonthly','resTabCombined','resTabMarksheet','resTabArchive'].forEach((tid,j) => {
+            const tb = document.getElementById(tid);
+            if (tb) tb.className = 'px-2.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer ' + (j===i?'bg-white text-emerald-900 shadow-xs':'text-slate-600');
+          });
+          renderResults();
+        });
+      });
+      document.getElementById('btnAttHwAllYes')?.addEventListener('click', () => {
+        const dt = document.getElementById('attDateInput').value || todayStr(); state.attendance[dt] ||= {};
+        getFilteredAttendanceStudents().forEach(s => { state.attendance[dt][s.id] = { ...(state.attendance[dt][s.id]||{}), hw:true }; });
+        saveState(); renderAttendance(); showToast('Marked all Homework as Yes');
+      });
+      document.getElementById('btnAttHwAllNo')?.addEventListener('click', () => {
+        const dt = document.getElementById('attDateInput').value || todayStr(); state.attendance[dt] ||= {};
+        getFilteredAttendanceStudents().forEach(s => { state.attendance[dt][s.id] = { ...(state.attendance[dt][s.id]||{}), hw:false }; });
+        saveState(); renderAttendance(); showToast('Marked all Homework as No');
+      });
+      document.getElementById('btnAttExportPdf')?.addEventListener('click', () => {
+        const mode = document.getElementById('attPdfTitleMode')?.value || 'with';
+        if (mode === 'without') document.body.classList.add('hide-print-brand');
+        window.print();
+        setTimeout(() => document.body.classList.remove('hide-print-brand'), 500);
+      });
+      ['btnAttDayWorking','btnAttDayOffToggle','btnAttDayCompleted','btnAttDayMissed'].forEach(id => {
+        document.getElementById(id)?.addEventListener('click', () => {
+          const dt = document.getElementById('attDateInput').value || todayStr();
+          state.attDayMeta ||= {}; state.attDayMeta[dt] ||= {};
+          if (id==='btnAttDayWorking') state.attDayMeta[dt].dayMode='working';
+          if (id==='btnAttDayOffToggle') state.attDayMeta[dt].dayMode='off';
+          if (id==='btnAttDayCompleted') state.attDayMeta[dt].progress='completed';
+          if (id==='btnAttDayMissed') state.attDayMeta[dt].progress='missed';
+          saveState(); showToast('Day status updated!');
+        });
+      });
+      document.getElementById('btnMsModeMarksheet')?.addEventListener('click', () => { msPreviewMode='marksheet'; renderMarksheetGenerator(); });
+      document.getElementById('btnMsModeCert')?.addEventListener('click', () => { msPreviewMode='certificate'; renderMarksheetGenerator(); });
+      document.getElementById('btnMsAddSubject')?.addEventListener('click', () => { msSubjects.push({name:'New Subject', full:100, got:0}); renderMarksheetGenerator(); });
+      document.getElementById('msStudentSelect')?.addEventListener('change', e => {
+        const s = state.students.find(x => x.id === e.target.value);
+        if (s) {
+          document.getElementById('msName').value = s.name;
+          document.getElementById('msRoll').value = s.roll || '';
+          document.getElementById('msClassLbl').value = `${getClassById(s.classId).name}${s.batch?' ('+s.batch+')':''}`;
+        }
+        renderMarksheetGenerator();
+      });
+      ['msName','msRoll','msClassLbl','msExamTitle','msMerit','msIssueDate','msSignatory','msRemark','msExamWt','msAttWt'].forEach(id => {
+        document.getElementById(id)?.addEventListener('input', renderMarksheetGenerator);
+      });
+      document.getElementById('btnOpenArchiveModal')?.addEventListener('click', () => {
+        populateClassSelect('arcClassInput', false);
+        populateClassSelect('arcClassFilter', true);
+        document.getElementById('arcMonthInput').value = state.selectedMonth;
+        document.getElementById('arcFileInput').value = '';
+        document.getElementById('arcFileInfo').textContent = '';
+        openModal('archiveResultModal');
+      });
+      document.getElementById('arcFileInput')?.addEventListener('change', e => {
+        const f = e.target.files?.[0];
+        if (f) document.getElementById('arcFileInfo').textContent = `Selected: ${f.name} (${Math.max(1,Math.round(f.size/1024))} KB)`;
+      });
+      document.getElementById('btnSaveArchiveResult')?.addEventListener('click', async () => {
+        const title = document.getElementById('arcTitleInput').value.trim();
+        if (!title) return showToast('Enter result title.');
+        const aid = makeId('arc');
+        const f = document.getElementById('arcFileInput').files?.[0];
+        let hasFile = false;
+        if (f) {
+          if (f.size > 15*1024*1024) return showToast('Max 15 MB.');
+          const buf = await f.arrayBuffer();
+          await idbPut('arc_' + aid, { isText:false, name:f.name, type:f.type||'application/pdf', data:buf });
+          hasFile = true;
+        }
+        state.resultArchive ||= [];
+        state.resultArchive.unshift({ id:aid, title, classId:document.getElementById('arcClassInput').value, examType:document.getElementById('arcTypeInput').value, ym:document.getElementById('arcMonthInput').value, note:document.getElementById('arcNoteInput').value.trim(), hasFile });
+        saveState(); closeModal('archiveResultModal'); renderResultArchive(); showToast('Saved to Result Archive!');
+      });
+      ['arcClassFilter','arcTypeFilter','arcYearFilter'].forEach(id => {
+        document.getElementById(id)?.addEventListener('input', renderResultArchive);
+        document.getElementById(id)?.addEventListener('change', renderResultArchive);
+      });
+      // Legacy fallback hidden loop kept disabled
+      false && ['resTabSingle','resTabMonthly','resTabCombined'].forEach((id,i) => {
         document.getElementById(id).addEventListener('click', () => {
           resTab = ['single','monthly','combined'][i];
           ['resTabSingle','resTabMonthly','resTabCombined'].forEach((x,j)=>document.getElementById(x).className = j===i?'px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-emerald-900 shadow-xs cursor-pointer':'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 cursor-pointer');
@@ -2594,6 +3248,7 @@ function getFilteredAttendanceStudents() {
         else if (action==='delete-student') askConfirm('Remove Student','Remove this student?',()=>{ state.students=state.students.filter(x=>x.id!==id); saveState(); renderAll(); });
         else if (action==='att-mark') { const dt=document.getElementById('attDateInput').value||todayStr(); state.attendance[dt]||={}; state.attendance[dt][id]={...(state.attendance[dt][id]||{}),status:el.dataset.status}; saveState(); renderAll(); }
         else if (action==='att-hw') { const dt=document.getElementById('attDateInput').value||todayStr(); state.attendance[dt]||={}; const cur=state.attendance[dt][id]||{}; state.attendance[dt][id]={...cur,hw:!cur.hw}; saveState(); renderAttendance(); }
+        else if (action==='att-filter-absent') { const sf=document.getElementById('attShowFilter'); if(sf){ sf.value=(sf.value==='A'?'all':'A'); renderAttendance(); } }
         else if (action==='att-hw-set') { const dt=document.getElementById('attDateInput').value||todayStr(); state.attendance[dt]||={}; const cur=state.attendance[dt][id]||{}; state.attendance[dt][id]={...cur,hw:el.dataset.hw==='1'}; saveState(); renderAttendance(); }
         else if (action==='att-contact') { const dt=document.getElementById('attDateInput').value||todayStr(); state.attendance[dt]||={}; const cur=state.attendance[dt][id]||{}; const next=(cur.contactStatus===el.dataset.cstatus)?'':el.dataset.cstatus; state.attendance[dt][id]={...cur,contactStatus:next}; saveState(); renderAttendance(); }
         else if (action==='collect-fee') { const s=state.students.find(x=>x.id===id); if(!s)return; currentFeeStudentId=id; const rec=getFeeRecord(id); document.getElementById('feeModalSub').textContent=`${s.name} • Monthly Fee: ৳${s.fee} (${formatMonth(state.selectedMonth)})`; document.getElementById('feePaidInput').value=rec.paid||s.fee; document.getElementById('feeMethodSelect').value=rec.method||'Cash'; openModal('feeModal'); }

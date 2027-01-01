@@ -440,7 +440,10 @@
               <select id="attClassFilter" class="w-full text-xs sm:text-sm font-medium text-slate-800 bg-white border border-slate-200 rounded-xl px-3 py-2 cursor-pointer"></select>
             </div>
             <div>
-              <label class="block text-[11px] font-semibold text-slate-500 mb-1">Sub-folder / Batch</label>
+              <div class="flex items-center justify-between mb-1">
+                <label class="block text-[11px] font-semibold text-slate-500">Sub-folder / Batch</label>
+                <button id="btnAttManageSubFolders" type="button" class="text-[10px] font-bold text-emerald-800 hover:underline cursor-pointer">Manage</button>
+              </div>
               <select id="attBatchFilter" class="w-full text-xs sm:text-sm font-medium text-slate-800 bg-white border border-slate-200 rounded-xl px-3 py-2 cursor-pointer"><option value="all">All Batches</option></select>
             </div>
             <div>
@@ -1061,6 +1064,33 @@
       <div class="bg-slate-50 px-5 py-3 flex justify-end gap-2 border-t border-slate-100">
         <button data-close="archiveResultModal" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 cursor-pointer">Cancel</button>
         <button id="btnSaveArchiveResult" type="button" class="px-4 py-2 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-bold cursor-pointer">Save to Archive</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 10e. Manage Sub-folders / Batches Modal -->
+  <div id="manageSubFoldersModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-3">
+    <div class="bg-white rounded-2xl max-w-md w-full max-h-[90vh] shadow-2xl overflow-hidden flex flex-col">
+      <div class="bg-emerald-900 text-white px-5 py-3.5 flex justify-between items-center">
+        <div>
+          <h3 class="text-base font-bold">Manage Sub-folders / Batches</h3>
+          <p class="text-[11px] text-emerald-100">Add, rename, or remove batches per class.</p>
+        </div>
+        <button data-close="manageSubFoldersModal" type="button" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 cursor-pointer">✕</button>
+      </div>
+      <div class="p-5 space-y-3 overflow-y-auto flex-1 text-xs">
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Select Class</label>
+          <select id="msfClassSelect" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 font-semibold"></select>
+        </div>
+        <div class="flex gap-2">
+          <input id="msfNewNameInput" type="text" placeholder="e.g., SSC-27 (Special) or Morning Batch" class="flex-1 min-w-0 rounded-xl border border-slate-200 bg-white px-3 py-2" />
+          <button id="btnMsfAdd" type="button" class="px-4 py-2 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white font-bold cursor-pointer shrink-0">+ Add</button>
+        </div>
+        <div id="msfListContainer" class="space-y-2 pt-1"></div>
+      </div>
+      <div class="bg-slate-50 px-5 py-3 flex justify-end border-t border-slate-100">
+        <button data-close="manageSubFoldersModal" type="button" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold cursor-pointer">Done</button>
       </div>
     </div>
   </div>
@@ -1849,7 +1879,11 @@ function getFilteredAttendanceStudents() {
     function syncAttSubFilters() {
       const cf = document.getElementById('attClassFilter')?.value || 'all';
       const base = state.students.filter(s => cf==='all' || s.classId===cf);
-      const batches = [...new Set(base.map(s => (s.batch||'').trim()).filter(Boolean))].sort();
+      state.subFolders ||= {};
+      const customBatches = cf==='all'
+        ? Object.values(state.subFolders).flat()
+        : (state.subFolders[cf] || []);
+      const batches = [...new Set([...customBatches, ...base.map(s => (s.batch||'').trim())].filter(Boolean))].sort();
       const groups = [...new Set(base.map(s => (s.group||'').trim()).filter(Boolean))].sort();
       const bSel = document.getElementById('attBatchFilter');
       const gSel = document.getElementById('attGroupFilter');
@@ -1991,7 +2025,9 @@ function getFilteredAttendanceStudents() {
     function syncResSubFilters() {
       const cf = document.getElementById('resClassFilter')?.value || 'all';
       const base = state.students.filter(s => cf==='all' || s.classId===cf);
-      const batches = [...new Set(base.map(s => (s.batch||'').trim()).filter(Boolean))].sort();
+      state.subFolders ||= {};
+      const _rcb = cf==='all' ? Object.values(state.subFolders).flat() : (state.subFolders[cf] || []);
+      const batches = [...new Set([..._rcb, ...base.map(s => (s.batch||'').trim())].filter(Boolean))].sort();
       const groups = [...new Set(base.map(s => (s.group||'').trim()).filter(Boolean))].sort();
       const bSel = document.getElementById('resBatchFilter');
       const gSel = document.getElementById('resGroupFilter');
@@ -2547,6 +2583,68 @@ function getFilteredAttendanceStudents() {
       });
     }
 
+    
+    function getClassSubFolders(classId) {
+      state.subFolders ||= {};
+      const saved = Array.isArray(state.subFolders[classId]) ? state.subFolders[classId] : [];
+      const fromStu = state.students.filter(s => s.classId === classId).map(s => (s.batch || '').trim()).filter(Boolean);
+      return [...new Set([...saved, ...fromStu])].sort();
+    }
+
+    function renderManageSubFoldersModal() {
+      const cid = document.getElementById('msfClassSelect').value || state.classes[0]?.id;
+      const list = getClassSubFolders(cid);
+      const box = document.getElementById('msfListContainer');
+      if (!box) return;
+      if (!list.length) {
+        box.innerHTML = `<div class="rounded-xl border border-dashed border-slate-200 p-4 text-center text-slate-500">No sub-folders / batches in this class yet. Add one above.</div>`;
+        return;
+      }
+      box.innerHTML = list.map((name, i) => {
+        const count = state.students.filter(s => s.classId===cid && (s.batch||'').trim()===name).length;
+        return `<div class="rounded-xl border border-slate-200 bg-slate-50 p-2.5 flex items-center gap-2">
+          <input type="text" data-msf-rename-old="${esc(name)}" value="${esc(name)}" class="flex-1 min-w-0 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold" />
+          <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-900 text-[10px] font-bold shrink-0">${count} stu</span>
+          <button type="button" data-msf-save="${i}" data-msf-old="${esc(name)}" class="px-2.5 py-1.5 rounded-lg bg-emerald-800 hover:bg-emerald-900 text-white text-[11px] font-bold cursor-pointer shrink-0">Save</button>
+          <button type="button" data-msf-del="${esc(name)}" class="px-2 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-[11px] font-bold cursor-pointer shrink-0">×</button>
+        </div>`;
+      }).join('');
+
+      box.querySelectorAll('[data-msf-save]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const oldName = btn.dataset.msfOld;
+          const inp = btn.parentElement.querySelector('input');
+          const newName = (inp?.value || '').trim();
+          if (!newName) return showToast('Enter a valid name.');
+          state.subFolders ||= {};
+          const arr = getClassSubFolders(cid).map(x => x === oldName ? newName : x);
+          state.subFolders[cid] = [...new Set(arr)];
+          state.students.forEach(s => { if (s.classId===cid && (s.batch||'').trim()===oldName) s.batch = newName; });
+          saveState(); renderManageSubFoldersModal(); renderAttendance(); renderStudents(); showToast('Sub-folder renamed!');
+        });
+      });
+      box.querySelectorAll('[data-msf-del]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = btn.dataset.msfDel;
+          askConfirm('Delete Sub-folder', `Remove "${target}"? Students will stay safely in the class without a batch.`, () => {
+            state.subFolders ||= {};
+            state.subFolders[cid] = getClassSubFolders(cid).filter(x => x !== target);
+            state.students.forEach(s => { if (s.classId===cid && (s.batch||'').trim()===target) s.batch = ''; });
+            saveState(); renderManageSubFoldersModal(); renderAttendance(); renderStudents(); showToast('Sub-folder removed.');
+          });
+        });
+      });
+    }
+
+    function openManageSubFoldersModal() {
+      populateClassSelect('msfClassSelect', false);
+      const curAttCls = document.getElementById('attClassFilter')?.value;
+      if (curAttCls && curAttCls !== 'all') document.getElementById('msfClassSelect').value = curAttCls;
+      document.getElementById('msfNewNameInput').value = '';
+      renderManageSubFoldersModal();
+      openModal('manageSubFoldersModal');
+    }
+
     function openSyncHubModal() {
       document.getElementById('syncResultBanner').classList.add('hidden');
       scanLocalStorageForAcademy();
@@ -2729,6 +2827,19 @@ function getFilteredAttendanceStudents() {
         });
       }
 
+      document.getElementById('btnAttManageSubFolders')?.addEventListener('click', openManageSubFoldersModal);
+      document.getElementById('msfClassSelect')?.addEventListener('change', renderManageSubFoldersModal);
+      document.getElementById('btnMsfAdd')?.addEventListener('click', () => {
+        const cid = document.getElementById('msfClassSelect').value || state.classes[0]?.id;
+        const name = document.getElementById('msfNewNameInput').value.trim();
+        if (!name) return showToast('Enter sub-folder / batch name.');
+        state.subFolders ||= {};
+        const arr = getClassSubFolders(cid);
+        if (!arr.includes(name)) arr.push(name);
+        state.subFolders[cid] = arr;
+        document.getElementById('msfNewNameInput').value = '';
+        saveState(); renderManageSubFoldersModal(); renderAttendance(); renderResults(); showToast('Sub-folder added!');
+      });
       document.getElementById('btnOpenSyncHub').addEventListener('click', openSyncHubModal);
       document.getElementById('btnScanLocalSync').addEventListener('click', scanLocalStorageForAcademy);
       document.getElementById('btnExportSyncJson').addEventListener('click', () => {
